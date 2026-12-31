@@ -1,3 +1,26 @@
+## 2.0.0
+
+This version only removes what 1.x marked as deprecated. If your app has no deprecation warnings from this package, no code changes are needed. See [Migrating to 2.0.0](https://pub.dev/packages/list_selection_widget#migrating-to-200).
+
+### Removed
+
+| Removed | Use instead |
+| --- | --- |
+| `ListSelectionWidget(...)` | `ListSelectionWidget.single(...)` or `ListSelectionWidget.multi(...)` |
+| `IconStyleData.collapsedIconColor` | `titleIconExpandedColor` (the old name was swapped) |
+| `IconStyleData.expandedIconColor` | `titleIconCollapsedColor` (the old name was swapped) |
+| `IconStyleData.tailingIcon` | `trailingIcon` |
+| The re-export of `package:flutter/material.dart` and `dart:async` | Import them directly |
+
+### Changed
+
+- `list_selection_widget.dart` works in apps that use `package:material_ui`.
+- `ListSelectionWidget.single` and `ListSelectionWidget.multi` can be `const`.
+
+### Deprecated
+
+- `list_selection_widget_core.dart`. It is now the same as `list_selection_widget.dart`, and will be removed in 3.0.0.
+
 ## 1.3.0
 
 Everything in this version is optional. Existing code and the default look do not change.

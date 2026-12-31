@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:list_selection_widget/list_selection_widget_core.dart';
+import 'package:list_selection_widget/list_selection_widget.dart';
 import 'package:list_selection_widget/src/list_selection_widget/overlay/overlay_placement.dart';
 
 import 'helpers.dart';
