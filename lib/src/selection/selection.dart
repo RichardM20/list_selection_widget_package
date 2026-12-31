@@ -12,8 +12,7 @@ abstract class Selection<T> {
   bool toggle(SelectionItem<T> item);
 
   /// Whether [item] is selected. Items are matched by value.
-  bool contains(SelectionItem<T> item) =>
-      items.any((selected) => selected.value == item.value);
+  bool contains(SelectionItem<T> item);
 }
 
 /// A selection of at most one item.
@@ -39,6 +38,12 @@ class SingleSelection<T> extends Selection<T> {
   }
 
   @override
+  bool contains(SelectionItem<T> item) {
+    final selected = _selected;
+    return selected != null && selected.value == item.value;
+  }
+
+  @override
   bool toggle(SelectionItem<T> item) {
     if (contains(item)) return false;
     _selected = item;
@@ -61,6 +66,10 @@ class MultiSelection<T> extends Selection<T> {
 
   @override
   List<SelectionItem<T>> get items => List.unmodifiable(_selected);
+
+  @override
+  bool contains(SelectionItem<T> item) =>
+      _selected.any((selected) => selected.value == item.value);
 
   @override
   bool toggle(SelectionItem<T> item) {

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 
 import '../model/models.dart';
@@ -108,22 +109,65 @@ class _ListSelectionWidgetBaseState<T>
   late Selection<T> _selection;
   late bool _isExpanded;
 
+  /// The values that the parent last asked to select. It is a copy, so a list
+  /// that the parent changes in place is noticed too.
+  late List<T> _requestedValues;
+
   @override
   void initState() {
     super.initState();
     _isExpanded = widget.initiallyExpanded;
+    _requestedValues = _readRequestedValues();
     _selection = _createSelection();
   }
 
   @override
   void didUpdateWidget(covariant ListSelectionWidgetBase<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.isMultiSelection != widget.isMultiSelection ||
-        oldWidget.listItems != widget.listItems ||
-        oldWidget.selectedValue != widget.selectedValue ||
-        oldWidget.multiSelectValues != widget.multiSelectValues) {
+    final requestedValues = _readRequestedValues();
+    if (_shouldResetSelection(oldWidget, requestedValues)) {
       _selection = _createSelection();
     }
+    _requestedValues = requestedValues;
+  }
+
+  bool _shouldResetSelection(
+    ListSelectionWidgetBase<T> oldWidget,
+    List<T> requestedValues,
+  ) {
+    if (oldWidget.isMultiSelection != widget.isMultiSelection ||
+        !listEquals(_requestedValues, requestedValues)) {
+      return true;
+    }
+    // When the parent never passes a selection, the widget keeps its own. A
+    // rebuild with equal options in a new list must not clear it.
+    if (requestedValues.isEmpty &&
+        _hasSameOptions(oldWidget.listItems, widget.listItems)) {
+      return false;
+    }
+    return oldWidget.listItems != widget.listItems ||
+        oldWidget.selectedValue != widget.selectedValue ||
+        oldWidget.multiSelectValues != widget.multiSelectValues;
+  }
+
+  bool _hasSameOptions(List<SelectionItem<T>> a, List<SelectionItem<T>> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].value != b[i].value || a[i].label != b[i].label) return false;
+    }
+    return true;
+  }
+
+  List<T> _readRequestedValues() {
+    final selected = widget.selectedValue;
+    return [
+      if (widget.isMultiSelection)
+        for (final item in widget.multiSelectValues ?? <SelectionItem<T>>[])
+          item.value
+      else if (selected != null)
+        selected.value,
+    ];
   }
 
   @override
@@ -195,7 +239,7 @@ class _ListSelectionWidgetBaseState<T>
 
     setState(() {});
     _notifySelection(item);
-    if (widget.autoCollapsed && _isExpanded) _setExpanded(false);
+    if (mounted && widget.autoCollapsed && _isExpanded) _setExpanded(false);
   }
 
   void _notifySelection(SelectionItem<T> item) {

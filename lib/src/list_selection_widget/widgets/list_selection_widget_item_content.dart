@@ -54,7 +54,7 @@ class ListSelectionWidgetItemContent<T> extends StatelessWidget {
 
   Widget _buildIcon() {
     return Container(
-      margin: const EdgeInsets.only(right: 10),
+      margin: const EdgeInsetsDirectional.only(end: 10),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: isSelected

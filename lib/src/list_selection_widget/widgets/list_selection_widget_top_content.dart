@@ -45,7 +45,7 @@ class ListSelectionWidgetTitleContent extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 24),
-              _buildIcon(),
+              _buildIcon(context),
             ],
           ),
         ),
@@ -53,13 +53,16 @@ class ListSelectionWidgetTitleContent extends StatelessWidget {
     );
   }
 
-  Widget _buildIcon() {
+  Widget _buildIcon(BuildContext context) {
     final icon = IconContent(icon: iconStyle?.trailingIcon, color: _iconColor);
     final style = iconStyle;
     if (style != null && style.allowDefaultRotation != true) return icon;
 
+    // The arrow is mirrored in right-to-left text, so it turns the other way to
+    // point down.
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     return AnimatedRotation(
-      turns: isExpanded ? 0.25 : 0,
+      turns: isExpanded ? (isRtl ? -0.25 : 0.25) : 0,
       duration: animationDuration,
       child: icon,
     );

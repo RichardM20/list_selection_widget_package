@@ -29,9 +29,12 @@ class CrossAnimationWidget extends StatelessWidget {
             heightFactor: value,
             child: Opacity(
               opacity: value,
-              child: IgnorePointer(
-                ignoring: !isExpanded,
-                child: child,
+              child: ExcludeFocus(
+                excluding: !isExpanded,
+                child: IgnorePointer(
+                  ignoring: !isExpanded,
+                  child: child,
+                ),
               ),
             ),
           ),

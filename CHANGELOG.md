@@ -15,6 +15,10 @@ No code changes are needed to upgrade. Deprecated names keep working until 2.0.0
 - `IconStyleData.tailingIcon` works again. Version 1.1.0 removed it, which broke apps coming from 1.0.x.
 - An item whose value is `null` can be selected when nothing is selected.
 - A `maxHeight` below 10% of the screen height no longer throws.
+- If you never pass a selection, the chosen items are kept when the parent rebuilds with a new list of equal options. Since 1.1.0 they were cleared.
+- Changing the `multiSelectValues` list in place and rebuilding now updates the widget.
+- In right-to-left text, the title icon points down when the list is open, and the gap between the item icon and its label is on the correct side.
+- Keyboard focus no longer reaches controls inside the rows of a closed list.
 
 ### Changed
 

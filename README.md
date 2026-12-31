@@ -37,6 +37,9 @@ with the names in `material_ui`.
 Each option is a `SelectionItem` with a `value` that identifies it and a `label`
 to show. Items are matched by `value`.
 
+Every item is built when the widget is built, so the widget fits lists of up to a
+few hundred items.
+
 ### Single selection
 
 ```dart
