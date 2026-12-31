@@ -1,11 +1,13 @@
 name: list_selection_widget
-description: "Dropdown list for Flutter with single select and multi select. Customize colors, icons, text and spacing, or build your own title and rows."
-version: 1.2.0
+description: "Dropdown for Flutter forms that opens inside the page. Single select and multi select with validation, search, disabled options, keyboard support and custom builders."
+version: 1.3.0
 homepage: https://github.com/RichardM20
 repository: https://github.com/RichardM20/list_selection_widget_package
 issue_tracker: https://github.com/RichardM20/list_selection_widget_package/issues
 
 screenshots:
+  - description: "A checkout form with validation, prices, disabled options and a limit."
+    path: screenshots/form.gif
   - description: "A single select list and a multi select list, both open."
     path: screenshots/overview.png
 

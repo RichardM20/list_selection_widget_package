@@ -1,20 +1,30 @@
 # list_selection_widget
 
-A dropdown list for Flutter to select one or several options. You can change its
-colors, icons, text and spacing, or build the title and the rows yourself.
+Choosing an option in a form often opens a menu or a dialog that covers the rest
+of the form. This package opens the options inside the page instead, so people
+keep the context. It validates with your `Form`, searches long lists and lets you
+build every part yourself.
 
-![list_selection_widget in use](https://github.com/RichardM20/list_selection_widget_package/assets/64317751/e50f4967-28de-46b5-af18-0d9254547c10)
-![list_selection_widget example](https://github.com/RichardM20/list_selection_widget_package/assets/64317751/125fb90b-0006-4d0e-8bfb-e596b62dfc63)
+![A checkout form that validates two lists, with prices, a disabled option and a limit](https://raw.githubusercontent.com/RichardM20/list_selection_widget_package/main/screenshots/form.gif)
+
+This is the [checkout screen](https://github.com/RichardM20/list_selection_widget_package/blob/main/example/lib/checkout_form_screen.dart)
+of the example app.
 
 ## Contents
 
 - [Install](#install)
-- [Usage](#usage)
+- [In a form](#in-a-form)
+- [Without a form](#without-a-form)
+- [Options with more than text](#options-with-more-than-text)
+- [Search](#search)
+- [Limits and select all](#limits-and-select-all)
+- [Your own title and rows](#your-own-title-and-rows)
+- [Style](#style)
+- [Open, close and clear from code](#open-close-and-clear-from-code)
+- [Keyboard](#keyboard)
+- [Long lists](#long-lists)
 - [Parameters](#parameters)
-- [Styling](#styling)
-- [Custom title and rows](#custom-title-and-rows)
 - [Migrating to 1.2.0](#migrating-to-120)
-- [Full example](#full-example)
 
 ## Install
 
@@ -32,37 +42,54 @@ Choose the import that matches your app. Both have the same API.
 The first one also re-exports `package:flutter/material.dart`, which would clash
 with the names in `material_ui`.
 
-## Usage
+## In a form
+
+`ListSelectionFormField` selects one option and `MultiListSelectionFormField`
+selects several. The form validates, saves and resets them with its other fields.
+
+```dart
+Form(
+  key: formKey,
+  child: Column(
+    children: [
+      ListSelectionFormField<String>(
+        hintText: 'Shipping method',
+        listItems: const [
+          SelectionItem(value: 'standard', label: 'Standard'),
+          SelectionItem(value: 'express', label: 'Express'),
+        ],
+        validator: (item) => item == null ? 'Choose a shipping method' : null,
+        onSaved: (item) => order.shipping = item!.value,
+      ),
+      FilledButton(
+        onPressed: () {
+          if (formKey.currentState!.validate()) formKey.currentState!.save();
+        },
+        child: const Text('Place order'),
+      ),
+    ],
+  ),
+)
+```
+
+## Without a form
 
 Each option is a `SelectionItem` with a `value` that identifies it and a `label`
 to show. Items are matched by `value`.
 
-Every item is built when the widget is built, so the widget fits lists of up to a
-few hundred items.
-
-### Single selection
-
 ```dart
 ListSelectionWidget<String>.single(
   hintText: 'Select an option',
-  listItems: const [
-    SelectionItem(value: 'flutter', label: 'Flutter'),
-    SelectionItem(value: 'swift', label: 'Swift'),
-  ],
+  listItems: items,
   selectedValue: selectedItem,
   onSingleItemSelected: (item) => setState(() => selectedItem = item),
 )
 ```
 
-### Multiple selection
-
 ```dart
 ListSelectionWidget<String>.multi(
   hintText: 'Select several options',
-  listItems: const [
-    SelectionItem(value: 'flutter', label: 'Flutter'),
-    SelectionItem(value: 'swift', label: 'Swift'),
-  ],
+  listItems: items,
   multiSelectValues: selectedItems,
   onMultiItemsSelected: (items) => setState(() => selectedItems = items),
 )
@@ -71,92 +98,164 @@ ListSelectionWidget<String>.multi(
 The list that `onMultiItemsSelected` receives cannot be modified. Copy it with
 `List.of(items)` if you need to change it.
 
-## Parameters
+## Options with more than text
 
-Both constructors require `hintText` and `listItems`. These are optional:
+```dart
+const SelectionItem(
+  value: 'express',
+  label: 'Express',
+  description: 'Tomorrow before noon',
+  leading: Icon(Icons.local_shipping_outlined),
+  trailing: Text('9.99'),
+)
+```
+
+Set `enabled: false` to show an option that cannot be chosen.
+
+## Search
+
+```dart
+search: const SelectionSearch(hintText: 'Search products'),
+```
+
+By default an option matches when its label or its description contains the text,
+ignoring case. Pass a `filter` for other rules, such as ignoring accents:
+
+```dart
+search: SelectionSearch(
+  filter: (item, query) =>
+      removeAccents(item.label).contains(removeAccents(query)),
+),
+```
+
+The built-in field has no paste menu. If you need one, use the field of your
+design system:
+
+```dart
+search: SelectionSearch(
+  fieldBuilder: (context, controller) => TextField(controller: controller),
+),
+```
+
+## Limits and select all
+
+Both are for multiple selection. When the limit is reached, the other options are
+disabled until one is removed. The select all row acts on the enabled options that
+match the search.
+
+```dart
+maxSelections: 3,
+selectAll: const SelectAllOption(),
+```
+
+## Your own title and rows
+
+`headerBuilder` returns the widget of the title row. A tap on it still opens the
+list.
+
+```dart
+headerBuilder: (context, state) => state.selectedItems.isEmpty
+    ? const Text('Choose tags')
+    : Wrap(
+        spacing: 8,
+        children: [
+          for (final item in state.selectedItems) Chip(label: Text(item.label)),
+        ],
+      ),
+```
+
+`itemStateBuilder` builds each row and knows its full state. The package still
+handles taps, `itemPadding`, `itemMargin` and `hideLines`.
+
+```dart
+itemStateBuilder: (context, state) => Text(
+  state.item.label,
+  style: TextStyle(
+    color: state.isEnabled ? Colors.black : Colors.grey,
+    fontWeight: state.isSelected ? FontWeight.bold : FontWeight.normal,
+  ),
+),
+```
+
+If you only need to change the title text, use `selectedTitleBuilder`. If a row
+does not depend on being disabled or focused, use `itemBuilder`.
+
+## Style
+
+Set it once for the whole app with a theme. `fromColors` takes the colors of your
+app, so it follows light and dark mode:
+
+```dart
+MaterialApp(
+  builder: (context, child) {
+    final colors = Theme.of(context).colorScheme;
+    return ListSelectionTheme(
+      data: ListSelectionThemeData.fromColors(
+        surface: colors.surface,
+        onSurface: colors.onSurface,
+        primary: colors.primary,
+        outline: colors.outlineVariant,
+        error: colors.error,
+        mark: SelectionMark.check,
+      ),
+      child: child!,
+    );
+  },
+)
+```
+
+Each list can change any part of it:
+
+| Parameter | What it changes |
+| --- | --- |
+| `decoration` | The box around the list |
+| `iconStyle` | Colors, `mark` (`arrow`, `check`, `radio`, `checkbox` or `none`), `selectedIcon`, `unselectedIcon`, `trailingIcon` and its rotation |
+| `textStyle` | Title, item, selected item, description, search and error |
+| `paddingData` | Content, title, and item padding and margin |
+| `hideLines` | The lines between items |
+
+## Open, close and clear from code
+
+```dart
+final controller = ListSelectionController<String>();
+
+// Pass it to the widget with `controller: controller`, then:
+controller.open();
+controller.close();
+controller.clear();
+```
+
+In single selection, `clear` calls `onCleared`. Set your own selected value to
+null there. Dispose the controller in the `dispose` method of your state.
+
+## Keyboard
+
+Tab reaches the list, Enter or Space opens it and selects, the arrows move and
+Escape closes it. This is on in the form fields. In `ListSelectionWidget`, turn it
+on with `keyboardNavigation: true`, or for every list with
+`ListSelectionThemeData.keyboardNavigation`.
+
+## Long lists
+
+By default every row is built, which suits up to a few hundred options. With
+`lazyRows: true` only the visible rows are built. The list is then at most 320
+pixels high unless you set `maxHeight`, and it cannot be inside a parent that asks
+for its intrinsic size, such as `AlertDialog`.
+
+## Parameters
 
 | Parameter | Default | Description |
 | --- | --- | --- |
-| `autoCollapsed` | `false` | Closes the list after an item is tapped. |
-| `allowReselect` | `false` | Only in `single`. A tap on the selected item calls `onSingleItemSelected` again and applies `autoCollapsed`. |
+| `autoCollapsed` | `false`, or `true` in `ListSelectionFormField` | Closes the list after a selection. |
 | `initiallyExpanded` | `false` | Shows the list open at first. |
-| `onExpansionChanged` | none | Called with `true` when the list opens and `false` when it closes. |
+| `onExpansionChanged` | none | Called when the list opens or closes. |
 | `animationDuration` | 200 ms | How long the list takes to open or close. |
-| `maxHeight` | no limit | Maximum height of the open list, which then scrolls. |
-| `hideLines` | `false` | Hides the lines between items. |
-| `decoration` | white box | Decoration of the whole widget. |
-| `iconStyle` | see below | Colors and icons, with `IconStyleData`. |
-| `textStyle` | see below | Text styles, with `TextStyleData`. |
-| `paddingData` | see below | Spacing, with `PaddingData`. |
-| `selectedTitleBuilder` | labels joined by commas | Returns the title text. |
-| `itemBuilder` | icon and label | Builds the content of each row. |
+| `maxHeight` | no limit | Maximum height of the rows, which then scroll. |
+| `enabled` | `true` | Whether the list can be used. |
+| `allowReselect` | `false` | Only in `ListSelectionWidget.single`. A tap on the selected item counts as a new selection. |
 
-## Styling
-
-```dart
-ListSelectionWidget<String>.single(
-  hintText: 'Select an option',
-  listItems: items,
-  selectedValue: selectedItem,
-  onSingleItemSelected: (item) => setState(() => selectedItem = item),
-  decoration: BoxDecoration(
-    color: Colors.blue,
-    borderRadius: BorderRadius.circular(10),
-  ),
-  iconStyle: const IconStyleData(
-    titleIconCollapsedColor: Colors.white,
-    titleIconExpandedColor: Colors.amber,
-  ),
-  textStyle: const TextStyleData(
-    titleStyle: TextStyle(color: Colors.white),
-    itemTextStyle: TextStyle(color: Colors.white),
-  ),
-  paddingData: const PaddingData(
-    contentPadding: EdgeInsets.all(16),
-  ),
-  maxHeight: 200,
-)
-```
-
-| Class | Fields |
-| --- | --- |
-| `IconStyleData` | `titleIconCollapsedColor`, `titleIconExpandedColor`, `selectedIconColor`, `unselectedIconColor`, `backgroundSelectedIconColor`, `trailingIcon`, `selectionCustomIcon`, `allowDefaultRotation` |
-| `TextStyleData` | `titleStyle`, `itemTextStyle`, `selectedItemTextStyle` |
-| `PaddingData` | `contentPadding`, `titlePadding`, `itemPadding`, `itemMargin` |
-
-The title icon rotates when the list opens. To keep your own icon still, turn the
-rotation off:
-
-```dart
-iconStyle: const IconStyleData(
-  trailingIcon: Icon(Icons.more_horiz),
-  allowDefaultRotation: false,
-)
-```
-
-## Custom title and rows
-
-`selectedTitleBuilder` returns the title text. It is also called when nothing is
-selected, and then `hintText` is not used.
-
-```dart
-selectedTitleBuilder: (items) =>
-    items.isEmpty ? 'Select options' : '${items.length} selected',
-```
-
-`itemBuilder` replaces the icon and the label of each row. The package still
-handles taps, `itemPadding`, `itemMargin` and `hideLines`. The item icon and item
-text styles no longer apply.
-
-```dart
-itemBuilder: (context, item, isSelected) => Row(
-  children: [
-    Icon(isSelected ? Icons.check_circle : Icons.circle_outlined, size: 18),
-    const SizedBox(width: 8),
-    Expanded(child: Text(item.label)),
-  ],
-),
-```
+The [API reference](https://pub.dev/documentation/list_selection_widget/latest/)
+describes every parameter.
 
 ## Migrating to 1.2.0
 
@@ -176,96 +275,6 @@ the list is open. Follow the table and your colors stay the same.
 In 2.0.0, `list_selection_widget.dart` will also stop re-exporting
 `package:flutter/material.dart` and `dart:async`. If a file gets Material through
 this package, import it there directly.
-
-## Full example
-
-```dart
-import 'package:flutter/material.dart';
-import 'package:list_selection_widget/list_selection_widget.dart';
-
-void main() {
-  runApp(const MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'List Selection Widget Demo',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
-      home: const Demo(title: 'List Selection Widget Demo'),
-    );
-  }
-}
-
-class Demo extends StatefulWidget {
-  const Demo({super.key, required this.title});
-
-  final String title;
-
-  @override
-  State<Demo> createState() => _DemoState();
-}
-
-class _DemoState extends State<Demo> {
-  final List<SelectionItem<String>> _listItems = [
-    SelectionItem(value: 'flutter', label: 'Flutter'),
-    SelectionItem(value: 'react_native', label: 'React Native'),
-    SelectionItem(value: 'swift', label: 'Swift'),
-    SelectionItem(value: 'kotlin', label: 'Kotlin'),
-  ];
-
-  SelectionItem<String>? _selectedItem;
-  List<SelectionItem<String>> _multiSelectedItems = [];
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            ListSelectionWidget<String>.single(
-              hintText: 'Select an item',
-              listItems: _listItems,
-              selectedValue: _selectedItem,
-              onSingleItemSelected: (item) {
-                setState(() {
-                  _selectedItem = item;
-                });
-              },
-              hideLines: true,
-            ),
-            const SizedBox(height: 30),
-            ListSelectionWidget<String>.multi(
-              hintText: 'Select multiple items',
-              listItems: _listItems,
-              multiSelectValues: _multiSelectedItems,
-              onMultiItemsSelected: (items) {
-                setState(() {
-                  _multiSelectedItems = items;
-                });
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-```
-
-The [example app](https://github.com/RichardM20/list_selection_widget_package/tree/main/example)
-has a screen for each option.
 
 ## Contributing
 

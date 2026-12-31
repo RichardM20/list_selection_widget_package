@@ -1,5 +1,8 @@
 import 'package:list_selection_widget/list_selection_widget.dart';
 
+import 'checkout_form_screen.dart';
+import 'large_list_screen.dart';
+
 void main() => runApp(const App());
 
 class App extends StatelessWidget {
@@ -24,6 +27,18 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   static const _items = [
+    (
+      icon: Icons.fact_check_outlined,
+      label: 'Checkout form',
+      subtitle: 'Validation, prices, disabled options, chips, theme',
+      screen: CheckoutFormScreen(),
+    ),
+    (
+      icon: Icons.format_list_numbered_rounded,
+      label: '10,000 options',
+      subtitle: 'lazyRows, search, select all, controller',
+      screen: LargeListScreen(),
+    ),
     (
       icon: Icons.looks_one_outlined,
       label: 'Single selection',

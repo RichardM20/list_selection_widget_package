@@ -8,6 +8,12 @@ abstract class Selection<T> {
   /// The selected items, in the order in which they are shown in the title.
   List<SelectionItem<T>> get items;
 
+  /// Whether a tap on [item] is allowed.
+  bool canToggle(SelectionItem<T> item) => item.enabled;
+
+  /// Selects nothing.
+  void clear();
+
   /// Applies a tap on [item] and returns whether the selection changed.
   bool toggle(SelectionItem<T> item);
 
@@ -44,6 +50,9 @@ class SingleSelection<T> extends Selection<T> {
   }
 
   @override
+  void clear() => _selected = null;
+
+  @override
   bool toggle(SelectionItem<T> item) {
     if (contains(item)) return false;
     _selected = item;
@@ -57,12 +66,63 @@ class MultiSelection<T> extends Selection<T> {
   MultiSelection({
     required List<SelectionItem<T>> options,
     List<SelectionItem<T>> selected = const [],
-  }) : _selected = [
-          for (final option in options)
-            if (selected.any((item) => item.value == option.value)) option,
-        ];
+    this.maxSelections,
+  }) : _selected = _match(options, selected);
+
+  /// How many items can be selected, or null when there is no limit.
+  int? maxSelections;
 
   final List<SelectionItem<T>> _selected;
+
+  static List<SelectionItem<T>> _match<T>(
+    List<SelectionItem<T>> options,
+    List<SelectionItem<T>> selected,
+  ) {
+    // The set keeps long selections fast. The second check is for values that
+    // define == without hashCode.
+    final values = {for (final item in selected) item.value};
+    return [
+      for (final option in options)
+        if (values.contains(option.value) ||
+            selected.any((item) => item.value == option.value))
+          option,
+    ];
+  }
+
+  /// Whether no more items can be selected.
+  bool get isFull {
+    final max = maxSelections;
+    return max != null && _selected.length >= max;
+  }
+
+  @override
+  bool canToggle(SelectionItem<T> item) =>
+      super.canToggle(item) && (contains(item) || !isFull);
+
+  @override
+  void clear() => _selected.clear();
+
+  /// Whether [selectAll] would select anything.
+  bool canSelectMore(Iterable<SelectionItem<T>> items) =>
+      !isFull && items.any((item) => item.enabled && !contains(item));
+
+  /// Selects the enabled [items], up to [maxSelections].
+  void selectAll(Iterable<SelectionItem<T>> items) {
+    final values = {for (final item in _selected) item.value};
+    for (final item in items) {
+      if (isFull) return;
+      if (item.enabled && values.add(item.value)) _selected.add(item);
+    }
+  }
+
+  /// Removes the enabled [items] from the selection.
+  void deselectAll(Iterable<SelectionItem<T>> items) {
+    final values = {
+      for (final item in items)
+        if (item.enabled) item.value,
+    };
+    _selected.removeWhere((item) => values.contains(item.value));
+  }
 
   @override
   List<SelectionItem<T>> get items => List.unmodifiable(_selected);

@@ -1,3 +1,22 @@
+## 1.3.0
+
+Everything in this version is optional. Existing code and the default look do not change.
+
+### Added
+
+- `ListSelectionFormField` and `MultiListSelectionFormField`, with `validator`, `onSaved`, `autovalidateMode` and reset inside a `Form`.
+- `search`, with an optional custom filter, field and empty content.
+- `SelectionItem.enabled`, and `enabled` for the whole widget.
+- `SelectionItem.description`, `leading` and `trailing`, for example for an icon or a price.
+- `maxSelections` and `selectAll` in `ListSelectionWidget.multi`.
+- `headerBuilder`, which returns a widget for the title row, such as chips or a counter.
+- `itemStateBuilder`, like `itemBuilder` but it also knows whether the item is disabled or focused.
+- `IconStyleData.selectedIcon` and `unselectedIcon` ([#4](https://github.com/RichardM20/list_selection_widget_package/issues/4)), and `mark`, to show a check, a radio button or a checkbox instead of the arrow.
+- `ListSelectionController`, to open, close and clear the list from code, and `onCleared` in `ListSelectionWidget.single`.
+- `ListSelectionTheme`, to set the style once for the whole app, and `ListSelectionThemeData.fromColors`, to use the colors of the app.
+- `keyboardNavigation`. It is on by default only in the new form fields, because it adds a stop to the Tab order.
+- `lazyRows`, to build only the visible rows of a long list.
+
 ## 1.2.0
 
 No code changes are needed to upgrade. Deprecated names keep working until 2.0.0.
