@@ -143,20 +143,6 @@ class IconStyleData {
   /// The color of the default title icon while the list is expanded.
   final Color? titleIconExpandedColor;
 
-  /// The color of the title icon while the list is **expanded**.
-  @Deprecated(
-    'Use titleIconExpandedColor instead. Despite its name, collapsedIconColor '
-    'colors the icon while the list is expanded. It will be removed in 2.0.0.',
-  )
-  final Color? collapsedIconColor;
-
-  /// The color of the title icon while the list is **collapsed**.
-  @Deprecated(
-    'Use titleIconCollapsedColor instead. Despite its name, expandedIconColor '
-    'colors the icon while the list is collapsed. It will be removed in 2.0.0.',
-  )
-  final Color? expandedIconColor;
-
   /// The color of the default icon of a selected item.
   final Color? selectedIconColor;
 
@@ -191,45 +177,24 @@ class IconStyleData {
   const IconStyleData({
     this.titleIconCollapsedColor,
     this.titleIconExpandedColor,
-    @Deprecated(
-      'Use titleIconExpandedColor instead. Despite its name, collapsedIconColor '
-      'colors the icon while the list is expanded. It will be removed in 2.0.0.',
-    )
-    this.collapsedIconColor,
-    @Deprecated(
-      'Use titleIconCollapsedColor instead. Despite its name, expandedIconColor '
-      'colors the icon while the list is collapsed. It will be removed in 2.0.0.',
-    )
-    this.expandedIconColor,
     this.selectedIconColor,
     this.backgroundSelectedIconColor,
     this.unselectedIconColor,
-    Widget? trailingIcon,
-    @Deprecated('Use trailingIcon instead. It will be removed in 2.0.0.')
-    Widget? tailingIcon,
+    this.trailingIcon,
     this.selectionCustomIcon,
     this.selectedIcon,
     this.unselectedIcon,
     this.mark,
     this.allowDefaultRotation = true,
-  }) : trailingIcon = trailingIcon ?? tailingIcon;
-
-  /// The old misspelled name of [trailingIcon].
-  @Deprecated('Use trailingIcon instead. It will be removed in 2.0.0.')
-  Widget? get tailingIcon => trailingIcon;
+  });
 
   /// Returns this style with the values that it lacks taken from [fallback].
   IconStyleData withFallback(IconStyleData fallback) {
     return IconStyleData(
-      // A deprecated color set here wins over any color of the fallback.
-      titleIconCollapsedColor: titleIconCollapsedColor ??
-          expandedIconColor ??
-          fallback.titleIconCollapsedColor ??
-          fallback.expandedIconColor,
-      titleIconExpandedColor: titleIconExpandedColor ??
-          collapsedIconColor ??
-          fallback.titleIconExpandedColor ??
-          fallback.collapsedIconColor,
+      titleIconCollapsedColor:
+          titleIconCollapsedColor ?? fallback.titleIconCollapsedColor,
+      titleIconExpandedColor:
+          titleIconExpandedColor ?? fallback.titleIconExpandedColor,
       selectedIconColor: selectedIconColor ?? fallback.selectedIconColor,
       backgroundSelectedIconColor:
           backgroundSelectedIconColor ?? fallback.backgroundSelectedIconColor,

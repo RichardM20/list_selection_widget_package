@@ -26,7 +26,7 @@ of the example app.
 - [Long lists](#long-lists)
 - [Small and large screens](#small-and-large-screens)
 - [Parameters](#parameters)
-- [Migrating to 1.2.0](#migrating-to-120)
+- [Migrating to 2.0.0](#migrating-to-200)
 
 ## Install
 
@@ -34,16 +34,11 @@ of the example app.
 flutter pub add list_selection_widget
 ```
 
-Choose the import that matches your app. Both have the same API.
+```dart
+import 'package:list_selection_widget/list_selection_widget.dart';
+```
 
-| Your app uses | Import |
-| --- | --- |
-| `package:flutter/material.dart` | `package:list_selection_widget/list_selection_widget.dart` |
-| `package:material_ui` | `package:list_selection_widget/list_selection_widget_core.dart` |
-
-The first one still re-exports `package:flutter/material.dart`, which would clash
-with the names in `material_ui`. That re-export is deprecated, so import Material
-in each file that uses it.
+It works with `package:flutter/material.dart` and with `package:material_ui`.
 
 ## In a form
 
@@ -298,28 +293,54 @@ Center(
 The [API reference](https://pub.dev/documentation/list_selection_widget/latest/)
 describes every parameter.
 
-## Migrating to 1.2.0
+## Migrating to 2.0.0
 
-Your code keeps working without changes. These names are deprecated and will be
-removed in 2.0.0:
+Version 2.0.0 removes what 1.x marks as deprecated. The rest of the API and the
+default look are the same.
 
-| Deprecated | Use instead |
+1. Update to the latest 1.x and fix every deprecation warning that the editor or
+   `flutter analyze` shows for this package. Your app keeps working meanwhile.
+2. Update to 2.0.0. If there were no warnings left, there is nothing else to do.
+
+| Removed | Use instead |
 | --- | --- |
-| `ListSelectionWidget(...)` | `ListSelectionWidget.single(...)` or `ListSelectionWidget.multi(...)` |
+| `ListSelectionWidget(isMultiSelection: false, ...)` | `ListSelectionWidget.single(...)` |
+| `ListSelectionWidget(isMultiSelection: true, ...)` | `ListSelectionWidget.multi(...)` |
 | `IconStyleData.collapsedIconColor` | `IconStyleData.titleIconExpandedColor` |
 | `IconStyleData.expandedIconColor` | `IconStyleData.titleIconCollapsedColor` |
 | `IconStyleData.tailingIcon` | `IconStyleData.trailingIcon` |
+| Material and `dart:async` through this package | `import 'package:flutter/material.dart';` and `import 'dart:async';` |
 
-The two old color names were swapped: `collapsedIconColor` colors the icon while
-the list is open. Follow the table and your colors stay the same.
+The two old color names were swapped: `collapsedIconColor` colored the icon while
+the list was open. Follow the table and your colors stay the same.
 
-The re-export of `package:flutter/material.dart` and `dart:async` in
-`list_selection_widget.dart` is deprecated too. If the editor says that "the
-ability to import 'Widget' indirectly is deprecated", add the import to that file:
+`ListSelectionWidget.single` requires `selectedValue`, and
+`ListSelectionWidget.multi` requires `multiSelectValues`. If you did not pass a
+selection, pass `null` or `const []`.
 
 ```dart
-import 'package:flutter/material.dart';
+// Before
+ListSelectionWidget<int>(
+  isMultiSelection: false,
+  hintText: 'Size',
+  listItems: sizes,
+  onSingleItemSelected: onSize,
+  iconStyle: const IconStyleData(collapsedIconColor: Colors.teal),
+)
+
+// After
+ListSelectionWidget<int>.single(
+  hintText: 'Size',
+  listItems: sizes,
+  selectedValue: null,
+  onSingleItemSelected: onSize,
+  iconStyle: const IconStyleData(titleIconExpandedColor: Colors.teal),
+)
 ```
+
+If you import `list_selection_widget_core.dart`, change it to
+`list_selection_widget.dart`. Both are the same now, and the first one will be
+removed in 3.0.0.
 
 ## Contributing
 

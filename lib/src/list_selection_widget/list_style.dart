@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../model/models.dart';
 import '../theme/list_selection_theme.dart';
-import 'list_selection_widget_base.dart';
+import 'list_selection_widget.dart';
 import 'readable_text_style.dart';
 
 /// The style of one list, after applying the theme to what the list sets.
@@ -20,7 +20,7 @@ class ListStyle {
   final ListOpenMode openMode;
 
   ListStyle.resolve(
-    ListSelectionWidgetBase<Object?> widget,
+    ListSelectionWidget<Object?> widget,
     ListSelectionThemeData theme,
   )   : decoration = widget.decoration ?? theme.decoration,
         overlayDecoration = widget.overlayDecoration ?? theme.overlayDecoration,

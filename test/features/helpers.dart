@@ -1,7 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:list_selection_widget/list_selection_widget_core.dart';
+import 'package:list_selection_widget/list_selection_widget.dart';
 
 const options = [
   SelectionItem(value: 1, label: 'Apple', description: 'Red fruit'),

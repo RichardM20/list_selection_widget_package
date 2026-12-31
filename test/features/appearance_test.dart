@@ -1,7 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:list_selection_widget/list_selection_widget_core.dart';
+import 'package:list_selection_widget/list_selection_widget.dart';
 
 import 'helpers.dart';
 
@@ -138,13 +138,6 @@ void main() {
 
     expect((await gap(1)).dy, 0);
     expect((await gap(2)).dx, 0);
-  });
-
-  test('a deprecated color wins over the theme', () {
-    // ignore: deprecated_member_use_from_same_package
-    const own = IconStyleData(collapsedIconColor: Colors.red);
-    const theme = IconStyleData(titleIconExpandedColor: Colors.blue);
-    expect(own.withFallback(theme).titleIconExpandedColor, Colors.red);
   });
 
   testWidgets('works inside a dialog with every row built', (tester) async {

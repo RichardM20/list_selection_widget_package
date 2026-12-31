@@ -1,6 +1,6 @@
 name: list_selection_widget
 description: "Dropdown for Flutter forms that opens inside the page. Single select and multi select with validation, search, disabled options, keyboard support and custom builders."
-version: 1.3.0
+version: 2.0.0
 homepage: https://github.com/RichardM20
 repository: https://github.com/RichardM20/list_selection_widget_package
 issue_tracker: https://github.com/RichardM20/list_selection_widget_package/issues

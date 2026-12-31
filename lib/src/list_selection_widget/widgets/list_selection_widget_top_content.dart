@@ -96,16 +96,7 @@ class ListSelectionWidgetTitleContent<T> extends StatelessWidget {
     );
   }
 
-  /// The deprecated color names are swapped, see [IconStyleData].
-  Color get _iconColor {
-    final iconStyle = style.iconStyle;
-    if (isExpanded) {
-      return iconStyle?.titleIconExpandedColor ??
-          iconStyle?.collapsedIconColor ??
-          DefaultStyle.blue;
-    }
-    return iconStyle?.titleIconCollapsedColor ??
-        iconStyle?.expandedIconColor ??
-        DefaultStyle.grey;
-  }
+  Color get _iconColor => isExpanded
+      ? style.iconStyle?.titleIconExpandedColor ?? DefaultStyle.blue
+      : style.iconStyle?.titleIconCollapsedColor ?? DefaultStyle.grey;
 }
