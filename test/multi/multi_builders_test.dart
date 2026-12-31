@@ -1,10 +1,13 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:list_selection_widget/list_selection_widget.dart';
 
 import '../helpers.dart';
 
 void main() {
-  testWidgets('selectedTitleBuilder receives all selected items', (tester) async {
+  testWidgets('selectedTitleBuilder receives all selected items',
+      (tester) async {
     await tester.pumpWidget(wrap(ListSelectionWidget.multi(
       hintText: 'Pick many',
       listItems: fruits,
@@ -16,7 +19,8 @@ void main() {
     expect(find.text('2 selected'), findsOneWidget);
   });
 
-  testWidgets('selectedTitleBuilder receives empty list when nothing selected', (tester) async {
+  testWidgets('selectedTitleBuilder receives empty list when nothing selected',
+      (tester) async {
     await tester.pumpWidget(wrap(ListSelectionWidget.multi(
       hintText: 'Pick many',
       listItems: fruits,

@@ -1,3 +1,5 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:list_selection_widget/list_selection_widget.dart';
 
 void main() => runApp(const App());
@@ -367,6 +369,7 @@ class _RetapScreenState extends State<RetapScreen> {
               }),
               autoCollapsed: true,
               initiallyExpanded: true,
+              allowReselect: true,
             ),
             const SizedBox(height: 16),
             _chip(
@@ -441,15 +444,15 @@ class IconStyleScreen extends StatelessWidget {
                 selectedValue: null,
                 onSingleItemSelected: (_) {},
               ),
-              _sectionLabel('collapsedIconColor · expandedIconColor'),
+              _sectionLabel('titleIconCollapsedColor · titleIconExpandedColor'),
               ListSelectionWidget<String>.single(
                 hintText: 'Select',
                 listItems: _frameworks,
                 selectedValue: null,
                 onSingleItemSelected: (_) {},
                 iconStyle: const IconStyleData(
-                  collapsedIconColor: Colors.red,
-                  expandedIconColor: Colors.green,
+                  titleIconCollapsedColor: Colors.red,
+                  titleIconExpandedColor: Colors.green,
                 ),
               ),
               _sectionLabel('Custom trailingIcon'),

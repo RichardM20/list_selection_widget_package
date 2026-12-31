@@ -1,3 +1,45 @@
+## 1.2.0
+
+No code changes are needed to upgrade. Deprecated names keep working until 2.0.0.
+
+### Added
+
+- `list_selection_widget_core.dart`, an entry point that does not re-export Material. Use it if your app already migrated to `package:material_ui`, so that names do not clash.
+- `allowReselect` in `ListSelectionWidget.single`. When true, tapping the item that is already selected calls `onSingleItemSelected` again and applies `autoCollapsed` ([#10](https://github.com/RichardM20/list_selection_widget_package/issues/10)).
+- `IconStyleData.titleIconCollapsedColor` and `IconStyleData.titleIconExpandedColor`.
+- Screen readers now announce the title as an expandable button, and which items are selected.
+
+### Fixed
+
+- The whole title row responds to taps, including the space around the icon ([#11](https://github.com/RichardM20/list_selection_widget_package/issues/11)). Item rows do too.
+- `IconStyleData.tailingIcon` works again. Version 1.1.0 removed it, which broke apps coming from 1.0.x.
+- An item whose value is `null` can be selected when nothing is selected.
+- A `maxHeight` below 10% of the screen height no longer throws.
+- If you never pass a selection, the chosen items are kept when the parent rebuilds with a new list of equal options. Since 1.1.0 they were cleared.
+- Changing the `multiSelectValues` list in place and rebuilding now updates the widget.
+- In right-to-left text, the title icon points down when the list is open, and the gap between the item icon and its label is on the correct side.
+- In a dark theme, the selected item can be read on the default white box. So can any text style without a color.
+- Keyboard focus no longer reaches controls inside the rows of a closed list.
+
+### Changed
+
+- The selection logic is separate from the widgets, which now depend only on `package:flutter/widgets.dart`. The default look is the same.
+- Rewrote the README and documented the public API.
+
+### Deprecated
+
+| Deprecated | Use instead |
+| --- | --- |
+| `IconStyleData.collapsedIconColor` | `titleIconExpandedColor` (the old name was swapped) |
+| `IconStyleData.expandedIconColor` | `titleIconCollapsedColor` (the old name was swapped) |
+| `IconStyleData.tailingIcon` | `trailingIcon` |
+
+The re-export of `package:flutter/material.dart` and `dart:async` in `list_selection_widget.dart` is also deprecated. A file that gets Material only through this package shows a warning in the editor. Add `import 'package:flutter/material.dart';` to it.
+
+## 1.1.1
+
+- Reorganized the tests and added example screens for every parameter. No changes to the widget.
+
 ## 1.1.0
 
 # Features

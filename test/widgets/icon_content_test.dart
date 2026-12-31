@@ -1,3 +1,5 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:list_selection_widget/list_selection_widget.dart';
 
@@ -26,7 +28,7 @@ void main() {
     final icon = tester.widget<Icon>(
       find.byIcon(Icons.arrow_forward_ios_rounded).first,
     );
-    expect(icon.color, Colors.grey);
+    expect(icon.color, const Color(0xFF9E9E9E));
   });
 
   testWidgets('expanded icon color is blue by default', (tester) async {
@@ -41,11 +43,10 @@ void main() {
     final icon = tester.widget<Icon>(
       find.byIcon(Icons.arrow_forward_ios_rounded).first,
     );
-    expect(icon.color, Colors.blue);
+    expect(icon.color, const Color(0xFF2196F3));
   });
 
-  testWidgets(
-      'collapsedIconColor — activates when EXPANDED (bug: params swapped)',
+  testWidgets('deprecated collapsedIconColor keeps coloring the expanded icon',
       (tester) async {
     await tester.pumpWidget(wrap(ListSelectionWidget.single(
       hintText: 'Pick one',
@@ -62,8 +63,7 @@ void main() {
     expect(icon.color, Colors.red);
   });
 
-  testWidgets(
-      'expandedIconColor — activates when COLLAPSED (bug: params swapped)',
+  testWidgets('deprecated expandedIconColor keeps coloring the collapsed icon',
       (tester) async {
     await tester.pumpWidget(wrap(ListSelectionWidget.single(
       hintText: 'Pick one',

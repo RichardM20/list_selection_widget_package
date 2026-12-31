@@ -1,0 +1,52 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Flutter ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest version that pubspec.yaml allows.
+          - name: 3.16 (minimum)
+            version: 3.16.9
+            is-latest: false
+          - name: stable (latest)
+            version: ''
+            is-latest: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ matrix.version }}
+          cache: true
+      - name: Leave out the example, which needs a newer version
+        if: ${{ !matrix.is-latest }}
+        run: rm -r example
+      - name: Get dependencies
+        run: flutter pub get
+      - name: Test
+        run: flutter test --no-pub --coverage
+
+      # The rest only needs one version. Older ones format and lint differently.
+      - name: Check the format
+        if: matrix.is-latest
+        run: dart format --output none --set-exit-if-changed lib test example/lib example/test
+      - name: Test the example
+        if: matrix.is-latest
+        working-directory: example
+        run: flutter test
+      - name: Analyze
+        if: matrix.is-latest
+        run: flutter analyze

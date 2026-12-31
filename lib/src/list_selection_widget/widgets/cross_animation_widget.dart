@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 class CrossAnimationWidget extends StatelessWidget {
   final Widget child;
@@ -29,9 +29,12 @@ class CrossAnimationWidget extends StatelessWidget {
             heightFactor: value,
             child: Opacity(
               opacity: value,
-              child: IgnorePointer(
-                ignoring: !isExpanded,
-                child: child,
+              child: ExcludeFocus(
+                excluding: !isExpanded,
+                child: IgnorePointer(
+                  ignoring: !isExpanded,
+                  child: child,
+                ),
               ),
             ),
           ),

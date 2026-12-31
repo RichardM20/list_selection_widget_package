@@ -1,225 +1,188 @@
 # list_selection_widget
 
-List Selection Widget is a Flutter package that provides a highly customizable dropdown list to select single or multiple options with ease.
+A dropdown list for Flutter to select one or several options. You can change its
+colors, icons, text and spacing, or build the title and the rows yourself.
 
-## Preview
+![list_selection_widget in use](https://github.com/RichardM20/list_selection_widget_package/assets/64317751/e50f4967-28de-46b5-af18-0d9254547c10)
+![list_selection_widget example](https://github.com/RichardM20/list_selection_widget_package/assets/64317751/125fb90b-0006-4d0e-8bfb-e596b62dfc63)
 
-![Untitled video - Made with Clipchamp](https://github.com/RichardM20/list_selection_widget_package/assets/64317751/e50f4967-28de-46b5-af18-0d9254547c10)
-![image](https://github.com/RichardM20/list_selection_widget_package/assets/64317751/125fb90b-0006-4d0e-8bfb-e596b62dfc63)
+## Contents
+
+- [Install](#install)
+- [Usage](#usage)
+- [Parameters](#parameters)
+- [Styling](#styling)
+- [Custom title and rows](#custom-title-and-rows)
+- [Migrating to 1.2.0](#migrating-to-120)
+- [Full example](#full-example)
+
+## Install
+
+```sh
+flutter pub add list_selection_widget
+```
+
+Choose the import that matches your app. Both have the same API.
+
+| Your app uses | Import |
+| --- | --- |
+| `package:flutter/material.dart` | `package:list_selection_widget/list_selection_widget.dart` |
+| `package:material_ui` | `package:list_selection_widget/list_selection_widget_core.dart` |
+
+The first one still re-exports `package:flutter/material.dart`, which would clash
+with the names in `material_ui`. That re-export is deprecated, so import Material
+in each file that uses it.
 
 ## Usage
 
-First, import the package:
+Each option is a `SelectionItem` with a `value` that identifies it and a `label`
+to show. Items are matched by `value`.
 
-```dart
-import 'package:list_selection_widget/list_selection_widget.dart';
-```
+Every item is built when the widget is built, so the widget fits lists of up to a
+few hundred items.
 
-The package provides two main constructors: `ListSelectionWidget.single` for single selection and `ListSelectionWidget.multi` for multiple selections.
-
-> The generic `ListSelectionWidget(...)` constructor is deprecated because it can
-> combine single-selection and multi-selection parameters in invalid ways. Use
-> `ListSelectionWidget.single(...)` or `ListSelectionWidget.multi(...)` for new
-> code.
-
-### Single Selection
+### Single selection
 
 ```dart
 ListSelectionWidget<String>.single(
   hintText: 'Select an option',
-  listItems: [
+  listItems: const [
     SelectionItem(value: 'flutter', label: 'Flutter'),
-    SelectionItem(value: 'react_native', label: 'React Native'),
     SelectionItem(value: 'swift', label: 'Swift'),
   ],
-  selectedValue: null,
-  onSingleItemSelected: (item) {
-    print('Selected: ${item.label}');
-  },
-  autoCollapsed: true,
-  animationDuration: const Duration(milliseconds: 120),
+  selectedValue: selectedItem,
+  onSingleItemSelected: (item) => setState(() => selectedItem = item),
 )
 ```
 
-### Multiple Selection
+### Multiple selection
 
 ```dart
 ListSelectionWidget<String>.multi(
-  hintText: 'Select multiple options',
-  listItems: [
+  hintText: 'Select several options',
+  listItems: const [
     SelectionItem(value: 'flutter', label: 'Flutter'),
-    SelectionItem(value: 'react_native', label: 'React Native'),
     SelectionItem(value: 'swift', label: 'Swift'),
   ],
-  multiSelectValues: [],
-  onMultiItemsSelected: (items) {
-    print('Selected: ${items.map((item) => item.label).join(', ')}');
-  },
-)
-```
-
-## Customization
-
-The widget offers various customization options:
-
-- `decoration`: Customize the overall appearance of the widget
-- `iconStyle`: Customize the icons used in the widget
-- `textStyle`: Customize the text styles
-- `paddingData`: Adjust padding for different parts of the widget
-- `hideLines`: Hide separator lines between items
-- `maxHeight`: Set a maximum height for the dropdown list
-- `autoCollapsed`: Collapse the list automatically after an item is selected
-- `animationDuration`: Customize the list expansion and title icon rotation duration
-- `initiallyExpanded`: Show the list opened on first build
-- `onExpansionChanged`: Listen when the list opens or closes
-- `selectedTitleBuilder`: Customize the title text shown when items are selected
-- `itemBuilder`: Customize each item row while keeping the built-in selection behavior
-- `allowDefaultRotation`: Disable the built-in title icon rotation when using a custom animated icon
-
-Migration note: use `IconStyleData.trailingIcon` for the title icon. The old
-misspelled `tailingIcon` parameter was removed.
-
-### Customization Precedence
-
-- `selectedTitleBuilder` replaces the default selected title text. When it is
-  provided, the widget does not use `hintText` or the comma-separated selected
-  labels for the title.
-- `itemBuilder` replaces the default item row content. When it is provided,
-  `iconStyle.selectionCustomIcon`, `iconStyle.selectedIconColor`,
-  `iconStyle.unselectedIconColor`, `iconStyle.backgroundSelectedIconColor`,
-  `textStyle.itemTextStyle`, and `textStyle.selectedItemTextStyle` no longer
-  affect the item row content.
-- `itemBuilder` does not replace the row wrapper. The package still handles item
-  taps, `paddingData.itemPadding`, `paddingData.itemMargin`, and `hideLines`.
-- `decoration`, `paddingData.contentPadding`, `paddingData.titlePadding`,
-  `maxHeight`, `animationDuration`, and title icon options still apply when
-  `itemBuilder` is used.
-
-### Custom Title Icon Rotation
-
-By default, the title icon rotates when the list expands or collapses. Set
-`allowDefaultRotation` to `false` when you want to keep your custom
-`trailingIcon` static and prevent the package from rotating it.
-
-```dart
-ListSelectionWidget<String>.single(
-  hintText: 'Select an option',
-  listItems: [
-    SelectionItem(value: 'flutter', label: 'Flutter'),
-    SelectionItem(value: 'react_native', label: 'React Native'),
-  ],
-  selectedValue: null,
-  onSingleItemSelected: (item) {
-    print('Selected: ${item.label}');
-  },
-  iconStyle: IconStyleData(
-    trailingIcon: const Icon(Icons.more_horiz),
-    allowDefaultRotation: false,
-  ),
-)
-```
-
-Example with customization:
-
-```dart
-ListSelectionWidget<String>.single(
-  hintText: 'Select an option',
-  listItems: [
-    SelectionItem(value: 'flutter', label: 'Flutter'),
-    SelectionItem(value: 'react_native', label: 'React Native'),
-    SelectionItem(value: 'swift', label: 'Swift'),
-  ],
-  selectedValue: null,
-  onSingleItemSelected: (item) {
-    print('Selected: ${item.label}');
-  },
-  hideLines: true,
-  decoration: BoxDecoration(
-    color: Colors.blue,
-    borderRadius: BorderRadius.circular(10),
-  ),
-  iconStyle: IconStyleData(
-    collapsedIconColor: Colors.white,
-    expandedIconColor: Colors.amber,
-  ),
-  textStyle: TextStyleData(
-    titleStyle: TextStyle(color: Colors.white),
-    itemTextStyle: TextStyle(color: Colors.white),
-  ),
-  maxHeight: 200,
-  autoCollapsed: true,
-  animationDuration: const Duration(milliseconds: 120),
-)
-```
-
-### Custom Selected Title
-
-```dart
-ListSelectionWidget<String>.multi(
-  hintText: 'Select options',
-  listItems: items,
   multiSelectValues: selectedItems,
-  onMultiItemsSelected: (items) {
-    setState(() {
-      selectedItems = items;
-    });
-  },
-  selectedTitleBuilder: (items) {
-    if (items.isEmpty) return 'Select options';
-    return '${items.length} selected';
-  },
+  onMultiItemsSelected: (items) => setState(() => selectedItems = items),
 )
 ```
 
-### Custom Item Row
+The list that `onMultiItemsSelected` receives cannot be modified. Copy it with
+`List.of(items)` if you need to change it.
+
+## Parameters
+
+Both constructors require `hintText` and `listItems`. These are optional:
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `autoCollapsed` | `false` | Closes the list after an item is tapped. |
+| `allowReselect` | `false` | Only in `single`. A tap on the selected item calls `onSingleItemSelected` again and applies `autoCollapsed`. |
+| `initiallyExpanded` | `false` | Shows the list open at first. |
+| `onExpansionChanged` | none | Called with `true` when the list opens and `false` when it closes. |
+| `animationDuration` | 200 ms | How long the list takes to open or close. |
+| `maxHeight` | no limit | Maximum height of the open list, which then scrolls. |
+| `hideLines` | `false` | Hides the lines between items. |
+| `decoration` | white box | Decoration of the whole widget. |
+| `iconStyle` | see below | Colors and icons, with `IconStyleData`. |
+| `textStyle` | see below | Text styles, with `TextStyleData`. |
+| `paddingData` | see below | Spacing, with `PaddingData`. |
+| `selectedTitleBuilder` | labels joined by commas | Returns the title text. |
+| `itemBuilder` | icon and label | Builds the content of each row. |
+
+## Styling
 
 ```dart
 ListSelectionWidget<String>.single(
   hintText: 'Select an option',
   listItems: items,
   selectedValue: selectedItem,
-  onSingleItemSelected: (item) {
-    setState(() {
-      selectedItem = item;
-    });
-  },
-  itemBuilder: (context, item, isSelected) {
-    return Row(
-      children: [
-        Icon(
-          isSelected ? Icons.check_circle : Icons.circle_outlined,
-          size: 18,
-        ),
-        const SizedBox(width: 8),
-        Expanded(child: Text(item.label)),
-      ],
-    );
-  },
+  onSingleItemSelected: (item) => setState(() => selectedItem = item),
+  decoration: BoxDecoration(
+    color: Colors.blue,
+    borderRadius: BorderRadius.circular(10),
+  ),
+  iconStyle: const IconStyleData(
+    titleIconCollapsedColor: Colors.white,
+    titleIconExpandedColor: Colors.amber,
+  ),
+  textStyle: const TextStyleData(
+    titleStyle: TextStyle(color: Colors.white),
+    itemTextStyle: TextStyle(color: Colors.white),
+  ),
+  paddingData: const PaddingData(
+    contentPadding: EdgeInsets.all(16),
+  ),
+  maxHeight: 200,
 )
 ```
 
-### Expansion State
+| Class | Fields |
+| --- | --- |
+| `IconStyleData` | `titleIconCollapsedColor`, `titleIconExpandedColor`, `selectedIconColor`, `unselectedIconColor`, `backgroundSelectedIconColor`, `trailingIcon`, `selectionCustomIcon`, `allowDefaultRotation` |
+| `TextStyleData` | `titleStyle`, `itemTextStyle`, `selectedItemTextStyle` |
+| `PaddingData` | `contentPadding`, `titlePadding`, `itemPadding`, `itemMargin` |
+
+The title icon rotates when the list opens. To keep your own icon still, turn the
+rotation off:
 
 ```dart
-ListSelectionWidget<String>.multi(
-  hintText: 'Select options',
-  listItems: items,
-  multiSelectValues: selectedItems,
-  onMultiItemsSelected: (items) {
-    setState(() {
-      selectedItems = items;
-    });
-  },
-  initiallyExpanded: true,
-  onExpansionChanged: (isExpanded) {
-    print('Expanded: $isExpanded');
-  },
+iconStyle: const IconStyleData(
+  trailingIcon: Icon(Icons.more_horiz),
+  allowDefaultRotation: false,
 )
 ```
 
-## Full Example
+## Custom title and rows
 
-Here's a complete example demonstrating both single and multiple selection widgets:
+`selectedTitleBuilder` returns the title text. It is also called when nothing is
+selected, and then `hintText` is not used.
+
+```dart
+selectedTitleBuilder: (items) =>
+    items.isEmpty ? 'Select options' : '${items.length} selected',
+```
+
+`itemBuilder` replaces the icon and the label of each row. The package still
+handles taps, `itemPadding`, `itemMargin` and `hideLines`. The item icon and item
+text styles no longer apply.
+
+```dart
+itemBuilder: (context, item, isSelected) => Row(
+  children: [
+    Icon(isSelected ? Icons.check_circle : Icons.circle_outlined, size: 18),
+    const SizedBox(width: 8),
+    Expanded(child: Text(item.label)),
+  ],
+),
+```
+
+## Migrating to 1.2.0
+
+Your code keeps working without changes. These names are deprecated and will be
+removed in 2.0.0:
+
+| Deprecated | Use instead |
+| --- | --- |
+| `ListSelectionWidget(...)` | `ListSelectionWidget.single(...)` or `ListSelectionWidget.multi(...)` |
+| `IconStyleData.collapsedIconColor` | `IconStyleData.titleIconExpandedColor` |
+| `IconStyleData.expandedIconColor` | `IconStyleData.titleIconCollapsedColor` |
+| `IconStyleData.tailingIcon` | `IconStyleData.trailingIcon` |
+
+The two old color names were swapped: `collapsedIconColor` colors the icon while
+the list is open. Follow the table and your colors stay the same.
+
+The re-export of `package:flutter/material.dart` and `dart:async` in
+`list_selection_widget.dart` is deprecated too. If the editor says that "the
+ability to import 'Widget' indirectly is deprecated", add the import to that file:
+
+```dart
+import 'package:flutter/material.dart';
+```
+
+## Full example
 
 ```dart
 import 'package:flutter/material.dart';
@@ -306,8 +269,10 @@ class _DemoState extends State<Demo> {
 }
 ```
 
-This example demonstrates how to use both single and multiple selection widgets in a Flutter app, along with state management to track selected items.
+The [example app](https://github.com/RichardM20/list_selection_widget_package/tree/main/example)
+has a screen for each option.
 
 ## Contributing
 
-Contributions to improve the package are welcome. If you find any issues, please report them so they can be addressed as soon as possible.
+Report problems and suggest changes in the
+[issue tracker](https://github.com/RichardM20/list_selection_widget_package/issues).

@@ -1,3 +1,5 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:list_selection_widget/list_selection_widget.dart';
 
@@ -54,8 +56,7 @@ void main() {
     expect(log, equals([1, 2]));
   });
 
-  testWidgets(
-      're-tapping already selected item — current behavior: no callback (bug #10)',
+  testWidgets('re-tapping the selected item does nothing by default',
       (tester) async {
     int count = 0;
     await tester.pumpWidget(wrap(ListSelectionWidget.single(

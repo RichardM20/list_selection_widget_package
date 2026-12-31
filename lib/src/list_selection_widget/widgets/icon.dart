@@ -1,28 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
+import '../default_style.dart';
+
+/// Shows [icon], or the default arrow in [color] when there is none.
 class IconContent extends StatelessWidget {
-  const IconContent({
-    super.key,
-    required this.changed,
-    this.icon,
-    this.defaultColor,
-    this.undefaultColor,
-  });
   final Widget? icon;
-  final Color? defaultColor;
-  final Color? undefaultColor;
-  final bool changed;
+  final Color color;
+
+  const IconContent({super.key, required this.color, this.icon});
 
   @override
-  Widget build(BuildContext context) {
-    if (icon != null) {
-      return icon!;
-    }
-    return Icon(
-      Icons.arrow_forward_ios_rounded,
-      size: 14,
-      color:
-          changed ? defaultColor ?? Colors.blue : undefaultColor ?? Colors.grey,
-    );
-  }
+  Widget build(BuildContext context) =>
+      icon ?? Icon(DefaultStyle.arrow, size: 14, color: color);
 }

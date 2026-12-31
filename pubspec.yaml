@@ -1,9 +1,14 @@
 name: list_selection_widget
-description: "List selection widget is a Flutter package that provides a highly customizable dropdown list to select options with ease"
-version: 1.1.1
+description: "Dropdown list for Flutter with single select and multi select. Customize colors, icons, text and spacing, or build your own title and rows."
+version: 1.2.0
 homepage: https://github.com/RichardM20
 repository: https://github.com/RichardM20/list_selection_widget_package
- 
+issue_tracker: https://github.com/RichardM20/list_selection_widget_package/issues
+
+screenshots:
+  - description: "A single select list and a multi select list, both open."
+    path: screenshots/overview.png
+
 platforms:
   android:
   ios:
@@ -12,7 +17,6 @@ platforms:
   web:
   windows:
 
-
 environment:
   sdk: '>=3.2.3 <4.0.0'
   flutter: ">=3.16.0"
@@ -20,16 +24,15 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
- 
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
- 
- 
- 
+
 topics:
+  - dropdown
+  - select
+  - multiselect
   - multi-selection
   - list-selection
-  - multiple

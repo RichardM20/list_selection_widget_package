@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+
+import '../default_style.dart';
 
 class ListSelectionWidgetDecoration extends StatelessWidget {
   final Widget child;
@@ -18,16 +20,16 @@ class ListSelectionWidgetDecoration extends StatelessWidget {
       horizontal: 14,
       vertical: 8,
     );
-    Decoration defaultDecoration = BoxDecoration(
-      color: Colors.white,
+    const Decoration defaultDecoration = BoxDecoration(
+      color: DefaultStyle.white,
       boxShadow: [
         BoxShadow(
           blurRadius: 1,
           spreadRadius: 0,
-          color: Colors.grey.shade400.withOpacity(0.6),
+          color: DefaultStyle.shadow,
         ),
       ],
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.all(Radius.circular(4)),
     );
     return Container(
       width: double.infinity,
