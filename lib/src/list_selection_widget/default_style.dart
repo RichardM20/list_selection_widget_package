@@ -17,12 +17,13 @@ abstract final class DefaultStyle {
 
   static const Color red = Color(0xFFB3261E);
   static const Color darkGrey = Color(0xFF616161);
+  static const Color darkSurface = Color(0xFF1E1E1E);
 
   /// How visible a disabled row is.
   static const double disabledOpacity = 0.4;
 
-  /// The height limit of a list that only builds its visible rows.
-  static const double lazyMaxHeight = 320;
+  /// The height limit of a list that floats or only builds its visible rows.
+  static const double limitedHeight = 320;
 
   /// `Icons.check_rounded`.
   static const IconData check = IconData(0xf636, fontFamily: 'MaterialIcons');

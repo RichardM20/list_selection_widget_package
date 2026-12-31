@@ -8,6 +8,7 @@ import 'readable_text_style.dart';
 /// The style of one list, after applying the theme to what the list sets.
 class ListStyle {
   final Decoration? decoration;
+  final Decoration? overlayDecoration;
   final IconStyleData? iconStyle;
   final TextStyleData? textStyle;
   final PaddingData? paddingData;
@@ -16,11 +17,13 @@ class ListStyle {
   final Color? focusColor;
   final double? maxHeight;
   final bool hasKeyboard;
+  final ListOpenMode openMode;
 
   ListStyle.resolve(
     ListSelectionWidgetBase<Object?> widget,
     ListSelectionThemeData theme,
   )   : decoration = widget.decoration ?? theme.decoration,
+        overlayDecoration = widget.overlayDecoration ?? theme.overlayDecoration,
         iconStyle = _merge(
           widget.iconStyle,
           theme.iconStyle,
@@ -40,6 +43,7 @@ class ListStyle {
         lineColor = theme.lineColor,
         focusColor = theme.focusColor,
         maxHeight = widget.maxHeight ?? theme.maxHeight,
+        openMode = widget.openMode ?? theme.openMode ?? ListOpenMode.inline,
         hasKeyboard =
             widget.keyboardNavigation ?? theme.keyboardNavigation ?? false;
 

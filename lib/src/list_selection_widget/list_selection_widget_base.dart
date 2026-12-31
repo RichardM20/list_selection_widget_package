@@ -7,6 +7,8 @@ import '../model/selection_search.dart';
 import '../selection/selection.dart';
 import '../theme/list_selection_theme.dart';
 import 'list_style.dart';
+import 'overlay/floating_panel.dart';
+import 'overlay/overlay_decoration.dart';
 import 'widgets/cross_animation_widget.dart';
 import 'widgets/keyboard_scope.dart';
 import 'widgets/list_selection_widget_decoration.dart';
@@ -120,10 +122,20 @@ class ListSelectionWidgetBase<T> extends StatefulWidget {
 
   /// Whether to build only the visible rows, for lists with many items.
   ///
-  /// The list is then at most 320 pixels high unless [maxHeight] is set. It
-  /// cannot be used inside a parent that asks for its intrinsic size, such as
+  /// The list is then at most 320 pixels high unless [maxHeight] is set. With
+  /// [ListOpenMode.inline] it cannot be used inside a parent that asks for its intrinsic size, such as
   /// `AlertDialog`.
   final bool lazyRows;
+
+  /// Whether the list opens inside the page or over it.
+  ///
+  /// By default it takes the value of the theme, or [ListOpenMode.inline].
+  final ListOpenMode? openMode;
+
+  /// The decoration of the list with [ListOpenMode.overlay].
+  ///
+  /// By default it is [decoration] with a solid color and a shadow.
+  final Decoration? overlayDecoration;
 
   const ListSelectionWidgetBase({
     super.key,
@@ -157,6 +169,8 @@ class ListSelectionWidgetBase<T> extends StatefulWidget {
     this.onCleared,
     this.keyboardNavigation,
     this.lazyRows = false,
+    this.openMode,
+    this.overlayDecoration,
   }) : assert(maxSelections == null || maxSelections > 0);
 
   @override
@@ -261,43 +275,74 @@ class _ListSelectionWidgetBaseState<T> extends State<ListSelectionWidgetBase<T>>
   @override
   Widget build(BuildContext context) {
     final style = ListStyle.resolve(widget, ListSelectionTheme.of(context));
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ListSelectionWidgetTitleContent<T>(
-          title: _title,
-          selectedItems: _selection.items,
-          style: style,
-          isExpanded: _isExpanded,
-          isEnabled: widget.enabled,
-          animationDuration: widget.animationDuration,
-          focusNode: _headerFocus,
-          headerBuilder: widget.headerBuilder,
-          onTap: () => setExpanded(!_isExpanded),
-        ),
-        CrossAnimationWidget(
-          isExpanded: _isExpanded,
-          duration: widget.animationDuration,
-          child: _buildPanel(style),
-        ),
-      ],
-    );
+    final list = switch (style.openMode) {
+      ListOpenMode.inline => _buildInline(style),
+      ListOpenMode.overlay => _buildOverlay(style),
+    };
+    if (!style.hasKeyboard) return list;
 
+    return KeyboardScope(
+      isActive: _isExpanded,
+      focusNode: _groupFocus,
+      firstNode: _headerFocus,
+      onEscape: () => setExpanded(false),
+      child: list,
+    );
+  }
+
+  Widget _buildInline(ListStyle style) {
     return ListSelectionWidgetDecoration(
       decoration: style.decoration,
       paddingContent: style.paddingData?.contentPadding,
-      child: style.hasKeyboard
-          ? KeyboardScope(
-              isActive: _isExpanded,
-              focusNode: _groupFocus,
-              onEscape: () => setExpanded(false),
-              child: content,
-            )
-          : content,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildHeader(style),
+          CrossAnimationWidget(
+            isExpanded: _isExpanded,
+            duration: widget.animationDuration,
+            child: _buildPanel(style),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOverlay(ListStyle style) {
+    return FloatingPanel(
+      isOpen: _isExpanded,
+      duration: widget.animationDuration,
+      // What was tapped outside may take the focus, so it is not moved here.
+      onDismiss: () => _changeExpanded(false),
+      panel: ListSelectionWidgetDecoration(
+        decoration: overlayDecorationOf(context, style),
+        paddingContent: style.paddingData?.contentPadding,
+        child: _buildPanel(style),
+      ),
+      child: ListSelectionWidgetDecoration(
+        decoration: style.decoration,
+        paddingContent: style.paddingData?.contentPadding,
+        child: _buildHeader(style),
+      ),
+    );
+  }
+
+  Widget _buildHeader(ListStyle style) {
+    return ListSelectionWidgetTitleContent<T>(
+      title: _title,
+      selectedItems: _selection.items,
+      style: style,
+      isExpanded: _isExpanded,
+      isEnabled: widget.enabled,
+      animationDuration: widget.animationDuration,
+      focusNode: _headerFocus,
+      headerBuilder: widget.headerBuilder,
+      onTap: () => setExpanded(!_isExpanded),
     );
   }
 
   Widget _buildPanel(ListStyle style) {
+    final isFloating = style.openMode == ListOpenMode.overlay;
     final items = _visibleItems;
     final search = widget.search;
     final rows = items.isEmpty && search != null
@@ -305,6 +350,7 @@ class _ListSelectionWidgetBaseState<T> extends State<ListSelectionWidgetBase<T>>
         : ListSelectionWidgetOptions(
             maxHeight: style.maxHeight,
             isLazy: widget.lazyRows,
+            isFloating: isFloating,
             itemCount: items.length,
             itemBuilder: (_, index) => _buildRow(items[index], style),
           );
@@ -315,6 +361,7 @@ class _ListSelectionWidgetBaseState<T> extends State<ListSelectionWidgetBase<T>>
     if (search == null && !hasSelectAll) return rows;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (search != null)
@@ -332,7 +379,8 @@ class _ListSelectionWidgetBaseState<T> extends State<ListSelectionWidgetBase<T>>
             style: style,
             onTap: widget.enabled ? () => _onSelectAllTap(selection) : null,
           ),
-        rows,
+        // Only a floating list has a limited height to share.
+        if (isFloating) Flexible(child: rows) else rows,
       ],
     );
   }
@@ -424,6 +472,11 @@ class _ListSelectionWidgetBaseState<T> extends State<ListSelectionWidgetBase<T>>
     if (_isExpanded == isExpanded) return;
     // Rows cannot keep the focus while the list is closed.
     if (!isExpanded && _groupFocus.hasFocus) _headerFocus.requestFocus();
+    _changeExpanded(isExpanded);
+  }
+
+  void _changeExpanded(bool isExpanded) {
+    if (_isExpanded == isExpanded) return;
     if (isExpanded) _query.clear();
     setState(() => _isExpanded = isExpanded);
     widget.onExpansionChanged?.call(isExpanded);

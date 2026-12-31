@@ -44,6 +44,8 @@ class ListSelectionFormField<T> extends FormField<SelectionItem<T>> {
     Duration animationDuration = const Duration(milliseconds: 200),
     bool keyboardNavigation = true,
     bool lazyRows = false,
+    ListOpenMode? openMode,
+    Decoration? overlayDecoration,
   }) : super(
           builder: (field) {
             void change(SelectionItem<T>? value) {
@@ -79,6 +81,8 @@ class ListSelectionFormField<T> extends FormField<SelectionItem<T>> {
                 animationDuration: animationDuration,
                 keyboardNavigation: keyboardNavigation,
                 lazyRows: lazyRows,
+                openMode: openMode,
+                overlayDecoration: overlayDecoration,
               ),
             );
           },
@@ -122,6 +126,8 @@ class MultiListSelectionFormField<T> extends FormField<List<SelectionItem<T>>> {
     Duration animationDuration = const Duration(milliseconds: 200),
     bool keyboardNavigation = true,
     bool lazyRows = false,
+    ListOpenMode? openMode,
+    Decoration? overlayDecoration,
     int? maxSelections,
     SelectAllOption? selectAll,
   }) : super(
@@ -158,6 +164,8 @@ class MultiListSelectionFormField<T> extends FormField<List<SelectionItem<T>>> {
                 animationDuration: animationDuration,
                 keyboardNavigation: keyboardNavigation,
                 lazyRows: lazyRows,
+                openMode: openMode,
+                overlayDecoration: overlayDecoration,
                 maxSelections: maxSelections,
                 selectAll: selectAll,
               ),

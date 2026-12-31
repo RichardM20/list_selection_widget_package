@@ -104,6 +104,18 @@ class SelectionHeaderState<T> {
   });
 }
 
+/// Where the list opens.
+enum ListOpenMode {
+  /// Inside the page. What is below moves down. This is the default.
+  inline,
+
+  /// Over the page. What is below stays in its place.
+  ///
+  /// The list goes above the field when there is no room below. A tap outside,
+  /// Escape and the back button close it.
+  overlay,
+}
+
 /// How the built-in rows show whether an item is selected.
 enum SelectionMark {
   /// A blue or grey arrow. This is the default.

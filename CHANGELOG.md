@@ -5,6 +5,7 @@ Everything in this version is optional. Existing code and the default look do no
 ### Added
 
 - `ListSelectionFormField` and `MultiListSelectionFormField`, with `validator`, `onSaved`, `autovalidateMode` and reset inside a `Form`.
+- `openMode: ListOpenMode.overlay`, which opens the list over the page, so what is below stays in its place, and `overlayDecoration`. The default is still `ListOpenMode.inline`.
 - `search`, with an optional custom filter, field and empty content.
 - `SelectionItem.enabled`, and `enabled` for the whole widget.
 - `SelectionItem.description`, `leading` and `trailing`, for example for an icon or a price.

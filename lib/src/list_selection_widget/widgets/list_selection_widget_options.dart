@@ -10,6 +10,9 @@ class ListSelectionWidgetOptions extends StatelessWidget {
 
   /// Whether to build only the rows that are visible.
   final bool isLazy;
+
+  /// Whether the list floats over the page.
+  final bool isFloating;
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
 
@@ -18,14 +21,16 @@ class ListSelectionWidgetOptions extends StatelessWidget {
     required this.itemCount,
     required this.itemBuilder,
     required this.isLazy,
+    required this.isFloating,
     this.maxHeight,
   });
 
   @override
   Widget build(BuildContext context) {
     final maxHeight = this.maxHeight ??
-        (isLazy ? DefaultStyle.lazyMaxHeight : double.infinity);
-    final minHeight = MediaQuery.sizeOf(context).height * 0.1;
+        (isLazy || isFloating ? DefaultStyle.limitedHeight : double.infinity);
+    final minHeight =
+        isFloating ? 0.0 : MediaQuery.sizeOf(context).height * 0.1;
 
     return ConstrainedBox(
       constraints: BoxConstraints(

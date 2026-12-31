@@ -32,6 +32,9 @@ class ListSelectionThemeData {
   /// The decoration of the whole widget.
   final Decoration? decoration;
 
+  /// The decoration of the list when it opens over the page.
+  final Decoration? overlayDecoration;
+
   /// The style of the title and item icons.
   final IconStyleData? iconStyle;
 
@@ -53,12 +56,16 @@ class ListSelectionThemeData {
   /// The maximum height of the open list.
   final double? maxHeight;
 
+  /// Where the lists open.
+  final ListOpenMode? openMode;
+
   /// Whether the lists can be used with the keyboard.
   final bool? keyboardNavigation;
 
   /// Creates a theme from individual values.
   const ListSelectionThemeData({
     this.decoration,
+    this.overlayDecoration,
     this.iconStyle,
     this.textStyle,
     this.paddingData,
@@ -66,6 +73,7 @@ class ListSelectionThemeData {
     this.lineColor,
     this.focusColor,
     this.maxHeight,
+    this.openMode,
     this.keyboardNavigation,
   });
 
@@ -82,6 +90,7 @@ class ListSelectionThemeData {
     SelectionMark mark = SelectionMark.check,
     double borderRadius = 8,
     bool? keyboardNavigation,
+    ListOpenMode? openMode,
   }) {
     final text = TextStyle(color: onSurface);
     final muted = onSurface.withAlpha(0xB3);
@@ -110,6 +119,7 @@ class ListSelectionThemeData {
       lineColor: outline,
       focusColor: primary,
       keyboardNavigation: keyboardNavigation,
+      openMode: openMode,
     );
   }
 }

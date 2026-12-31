@@ -37,6 +37,8 @@ class ListSelectionWidget<T> extends ListSelectionWidgetBase<T> {
     ListSelectionController<T>? controller,
     bool? keyboardNavigation,
     bool lazyRows = false,
+    ListOpenMode? openMode,
+    Decoration? overlayDecoration,
     VoidCallback? onCleared,
   }) {
     return ListSelectionWidget<T>._(
@@ -65,6 +67,8 @@ class ListSelectionWidget<T> extends ListSelectionWidgetBase<T> {
       controller: controller,
       keyboardNavigation: keyboardNavigation,
       lazyRows: lazyRows,
+      openMode: openMode,
+      overlayDecoration: overlayDecoration,
       onCleared: onCleared,
       isMultiSelection: false,
     );
@@ -96,6 +100,8 @@ class ListSelectionWidget<T> extends ListSelectionWidgetBase<T> {
     ListSelectionController<T>? controller,
     bool? keyboardNavigation,
     bool lazyRows = false,
+    ListOpenMode? openMode,
+    Decoration? overlayDecoration,
     int? maxSelections,
     SelectAllOption? selectAll,
   }) {
@@ -124,6 +130,8 @@ class ListSelectionWidget<T> extends ListSelectionWidgetBase<T> {
       controller: controller,
       keyboardNavigation: keyboardNavigation,
       lazyRows: lazyRows,
+      openMode: openMode,
+      overlayDecoration: overlayDecoration,
       maxSelections: maxSelections,
       selectAll: selectAll,
       isMultiSelection: true,
@@ -188,6 +196,8 @@ class ListSelectionWidget<T> extends ListSelectionWidgetBase<T> {
     super.controller,
     super.keyboardNavigation,
     super.lazyRows,
+    super.openMode,
+    super.overlayDecoration,
     super.onCleared,
     super.maxSelections,
     super.selectAll,

@@ -15,6 +15,7 @@ of the example app.
 - [Install](#install)
 - [In a form](#in-a-form)
 - [Without a form](#without-a-form)
+- [Over the page](#over-the-page)
 - [Options with more than text](#options-with-more-than-text)
 - [Search](#search)
 - [Limits and select all](#limits-and-select-all)
@@ -97,6 +98,27 @@ ListSelectionWidget<String>.multi(
 
 The list that `onMultiItemsSelected` receives cannot be modified. Copy it with
 `List.of(items)` if you need to change it.
+
+## Over the page
+
+By default the list opens inside the page and pushes down what is below. To open
+it over the page instead, so nothing moves:
+
+```dart
+openMode: ListOpenMode.overlay,
+```
+
+![A list that opens over three inputs without moving them](https://raw.githubusercontent.com/RichardM20/list_selection_widget_package/main/screenshots/overlay.gif)
+
+- It opens above when there is no room below, and its height adapts to the space
+  that the keyboard leaves.
+- It follows the field when the page scrolls.
+- A tap outside, Escape or the back button closes it.
+- Its rows are at most 320 pixels high unless you set `maxHeight`.
+
+The floating list has the `decoration` of the field with a solid color and a
+shadow. Change it with `overlayDecoration`. To use this mode in the whole app, set
+`openMode` in the theme.
 
 ## Options with more than text
 
@@ -240,7 +262,8 @@ on with `keyboardNavigation: true`, or for every list with
 By default every row is built, which suits up to a few hundred options. With
 `lazyRows: true` only the visible rows are built. The list is then at most 320
 pixels high unless you set `maxHeight`, and it cannot be inside a parent that asks
-for its intrinsic size, such as `AlertDialog`.
+for its intrinsic size, such as `AlertDialog`, unless it opens
+[over the page](#over-the-page).
 
 ## Parameters
 

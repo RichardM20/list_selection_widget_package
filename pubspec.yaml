@@ -8,6 +8,8 @@ issue_tracker: https://github.com/RichardM20/list_selection_widget_package/issue
 screenshots:
   - description: "A checkout form with validation, prices, disabled options and a limit."
     path: screenshots/form.gif
+  - description: "A list that opens over the inputs below without moving them."
+    path: screenshots/overlay.gif
   - description: "A single select list and a multi select list, both open."
     path: screenshots/overview.png
 

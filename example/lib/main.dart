@@ -2,6 +2,7 @@ import 'package:list_selection_widget/list_selection_widget.dart';
 
 import 'checkout_form_screen.dart';
 import 'large_list_screen.dart';
+import 'overlay_form_screen.dart';
 
 void main() => runApp(const App());
 
@@ -32,6 +33,12 @@ class HomeScreen extends StatelessWidget {
       label: 'Checkout form',
       subtitle: 'Validation, prices, disabled options, chips, theme',
       screen: CheckoutFormScreen(),
+    ),
+    (
+      icon: Icons.layers_outlined,
+      label: 'List over the page',
+      subtitle: 'openMode, with three inputs below',
+      screen: OverlayFormScreen(),
     ),
     (
       icon: Icons.format_list_numbered_rounded,
