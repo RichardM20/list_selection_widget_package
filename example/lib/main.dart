@@ -1,6 +1,13 @@
+import 'dart:math' as math;
+
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:list_selection_widget/list_selection_widget.dart';
+
+import 'checkout_form_screen.dart';
+import 'demo_page.dart';
+import 'large_list_screen.dart';
+import 'overlay_form_screen.dart';
 
 void main() => runApp(const App());
 
@@ -26,6 +33,24 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   static const _items = [
+    (
+      icon: Icons.fact_check_outlined,
+      label: 'Checkout form',
+      subtitle: 'Validation, prices, disabled options, chips, theme',
+      screen: CheckoutFormScreen(),
+    ),
+    (
+      icon: Icons.layers_outlined,
+      label: 'List over the page',
+      subtitle: 'openMode, with three inputs below',
+      screen: OverlayFormScreen(),
+    ),
+    (
+      icon: Icons.format_list_numbered_rounded,
+      label: '10,000 options',
+      subtitle: 'lazyRows, search, select all, controller',
+      screen: LargeListScreen(),
+    ),
     (
       icon: Icons.looks_one_outlined,
       label: 'Single selection',
@@ -88,6 +113,9 @@ class HomeScreen extends StatelessWidget {
     ),
   ];
 
+  /// The title of every page.
+  static List<String> get labels => [for (final item in _items) item.label];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -96,7 +124,11 @@ class HomeScreen extends StatelessWidget {
         centerTitle: true,
       ),
       body: ListView.separated(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.symmetric(
+          horizontal:
+              math.max(16, (MediaQuery.sizeOf(context).width - 560) / 2),
+          vertical: 16,
+        ),
         itemCount: _items.length,
         separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (context, i) {
@@ -159,48 +191,38 @@ class _SingleBasicScreenState extends State<SingleBasicScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Single selection')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _sectionLabel('No initial value — shows hintText'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select a framework',
-                listItems: _frameworks,
-                selectedValue: _selected,
-                onSingleItemSelected: (item) =>
-                    setState(() => _selected = item),
-              ),
-              if (_selected != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: _chip('Selected: ${_selected!.label}', Colors.green),
-                ),
-              _sectionLabel('Pre-selected value (Flutter)'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select a framework',
-                listItems: _frameworks,
-                selectedValue: _preSelected,
-                onSingleItemSelected: (item) =>
-                    setState(() => _preSelected = item),
-                autoCollapsed: true,
-              ),
-              _sectionLabel('hideLines=true'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select a framework',
-                listItems: _frameworks,
-                selectedValue: null,
-                onSingleItemSelected: (_) {},
-                hideLines: true,
-              ),
-            ],
-          ),
+    return DemoPage(
+      title: 'Single selection',
+      children: [
+        _sectionLabel('No initial value — shows hintText'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select a framework',
+          listItems: _frameworks,
+          selectedValue: _selected,
+          onSingleItemSelected: (item) => setState(() => _selected = item),
         ),
-      ),
+        if (_selected != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: _chip('Selected: ${_selected!.label}', Colors.green),
+          ),
+        _sectionLabel('Pre-selected value (Flutter)'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select a framework',
+          listItems: _frameworks,
+          selectedValue: _preSelected,
+          onSingleItemSelected: (item) => setState(() => _preSelected = item),
+          autoCollapsed: true,
+        ),
+        _sectionLabel('hideLines=true'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select a framework',
+          listItems: _frameworks,
+          selectedValue: null,
+          onSingleItemSelected: (_) {},
+          hideLines: true,
+        ),
+      ],
     );
   }
 }
@@ -217,44 +239,34 @@ class _MultiBasicScreenState extends State<MultiBasicScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Multi selection')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _sectionLabel('Default header (comma-separated)'),
-              ListSelectionWidget<String>.multi(
-                hintText: 'Select frameworks',
-                listItems: _frameworks,
-                multiSelectValues: _selected,
-                onMultiItemsSelected: (items) =>
-                    setState(() => _selected = List.from(items)),
-                initiallyExpanded: true,
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                children:
-                    _selected.map((e) => _chip(e.label, Colors.blue)).toList(),
-              ),
-              _sectionLabel('Custom header — counter'),
-              ListSelectionWidget<String>.multi(
-                hintText: 'Select frameworks',
-                listItems: _frameworks,
-                multiSelectValues: _selected,
-                onMultiItemsSelected: (items) =>
-                    setState(() => _selected = List.from(items)),
-                selectedTitleBuilder: (items) => items.isEmpty
-                    ? 'None selected'
-                    : '${items.length} selected',
-              ),
-            ],
-          ),
+    return DemoPage(
+      title: 'Multi selection',
+      children: [
+        _sectionLabel('Default header (comma-separated)'),
+        ListSelectionWidget<String>.multi(
+          hintText: 'Select frameworks',
+          listItems: _frameworks,
+          multiSelectValues: _selected,
+          onMultiItemsSelected: (items) =>
+              setState(() => _selected = List.from(items)),
+          initiallyExpanded: true,
         ),
-      ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          children: _selected.map((e) => _chip(e.label, Colors.blue)).toList(),
+        ),
+        _sectionLabel('Custom header — counter'),
+        ListSelectionWidget<String>.multi(
+          hintText: 'Select frameworks',
+          listItems: _frameworks,
+          multiSelectValues: _selected,
+          onMultiItemsSelected: (items) =>
+              setState(() => _selected = List.from(items)),
+          selectedTitleBuilder: (items) =>
+              items.isEmpty ? 'None selected' : '${items.length} selected',
+        ),
+      ],
     );
   }
 }
@@ -273,66 +285,58 @@ class _ExpandCollapseScreenState extends State<ExpandCollapseScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('initiallyExpanded · autoCollapsed')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _sectionLabel('initiallyExpanded=true'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select a framework',
-                listItems: _frameworks,
-                selectedValue: null,
-                onSingleItemSelected: (_) {},
-                initiallyExpanded: true,
-              ),
-              _sectionLabel('initiallyExpanded=false (default)'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select a framework',
-                listItems: _frameworks,
-                selectedValue: null,
-                onSingleItemSelected: (_) {},
-                initiallyExpanded: false,
-              ),
-              _sectionLabel('autoCollapsed=true — closes after selection'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select a framework',
-                listItems: _frameworks,
-                selectedValue: _a,
-                onSingleItemSelected: (item) => setState(() => _a = item),
-                autoCollapsed: true,
-                initiallyExpanded: true,
-              ),
-              _sectionLabel('autoCollapsed=false — stays open after selection'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select a framework',
-                listItems: _frameworks,
-                selectedValue: _b,
-                onSingleItemSelected: (item) => setState(() => _b = item),
-                autoCollapsed: false,
-                initiallyExpanded: true,
-              ),
-              _sectionLabel('onExpansionChanged callback'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Expand / collapse me',
-                listItems: _frameworks,
-                selectedValue: null,
-                onSingleItemSelected: (_) {},
-                onExpansionChanged: (v) =>
-                    setState(() => _log = 'onExpansionChanged → $v'),
-              ),
-              if (_log.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: _chip(_log, Colors.deepPurple),
-                ),
-            ],
-          ),
+    return DemoPage(
+      title: 'initiallyExpanded · autoCollapsed',
+      children: [
+        _sectionLabel('initiallyExpanded=true'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select a framework',
+          listItems: _frameworks,
+          selectedValue: null,
+          onSingleItemSelected: (_) {},
+          initiallyExpanded: true,
         ),
-      ),
+        _sectionLabel('initiallyExpanded=false (default)'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select a framework',
+          listItems: _frameworks,
+          selectedValue: null,
+          onSingleItemSelected: (_) {},
+          initiallyExpanded: false,
+        ),
+        _sectionLabel('autoCollapsed=true — closes after selection'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select a framework',
+          listItems: _frameworks,
+          selectedValue: _a,
+          onSingleItemSelected: (item) => setState(() => _a = item),
+          autoCollapsed: true,
+          initiallyExpanded: true,
+        ),
+        _sectionLabel('autoCollapsed=false — stays open after selection'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select a framework',
+          listItems: _frameworks,
+          selectedValue: _b,
+          onSingleItemSelected: (item) => setState(() => _b = item),
+          autoCollapsed: false,
+          initiallyExpanded: true,
+        ),
+        _sectionLabel('onExpansionChanged callback'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Expand / collapse me',
+          listItems: _frameworks,
+          selectedValue: null,
+          onSingleItemSelected: (_) {},
+          onExpansionChanged: (v) =>
+              setState(() => _log = 'onExpansionChanged → $v'),
+        ),
+        if (_log.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: _chip(_log, Colors.deepPurple),
+          ),
+      ],
     );
   }
 }
@@ -351,39 +355,33 @@ class _RetapScreenState extends State<RetapScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Re-tap selected item')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _sectionLabel('Flutter is pre-selected — tap it again'),
-            ListSelectionWidget<String>.single(
-              hintText: 'Select a framework',
-              listItems: _frameworks,
-              selectedValue: _selected,
-              onSingleItemSelected: (item) => setState(() {
-                _selected = item;
-                _callbackCount++;
-              }),
-              autoCollapsed: true,
-              initiallyExpanded: true,
-              allowReselect: true,
-            ),
-            const SizedBox(height: 16),
-            _chip(
-              'onSingleItemSelected fired: $_callbackCount times',
-              Colors.indigo,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Current: ${_selected?.label ?? 'none'}',
-              style: const TextStyle(fontSize: 13),
-            ),
-          ],
+    return DemoPage(
+      title: 'Re-tap selected item',
+      children: [
+        _sectionLabel('Flutter is pre-selected — tap it again'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select a framework',
+          listItems: _frameworks,
+          selectedValue: _selected,
+          onSingleItemSelected: (item) => setState(() {
+            _selected = item;
+            _callbackCount++;
+          }),
+          autoCollapsed: true,
+          initiallyExpanded: true,
+          allowReselect: true,
         ),
-      ),
+        const SizedBox(height: 16),
+        _chip(
+          'onSingleItemSelected fired: $_callbackCount times',
+          Colors.indigo,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Current: ${_selected?.label ?? 'none'}',
+          style: const TextStyle(fontSize: 13),
+        ),
+      ],
     );
   }
 }
@@ -400,26 +398,20 @@ class _HitAreaScreenState extends State<HitAreaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Header tap area')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _sectionLabel('Tap anywhere on the header row'),
-            ListSelectionWidget<String>.single(
-              hintText: 'Tap anywhere in the header →',
-              listItems: _frameworks,
-              selectedValue: null,
-              onSingleItemSelected: (_) {},
-              onExpansionChanged: (_) => setState(() => _taps++),
-            ),
-            const SizedBox(height: 16),
-            _chip('onExpansionChanged fired: $_taps times', Colors.green),
-          ],
+    return DemoPage(
+      title: 'Header tap area',
+      children: [
+        _sectionLabel('Tap anywhere on the header row'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Tap anywhere in the header →',
+          listItems: _frameworks,
+          selectedValue: null,
+          onSingleItemSelected: (_) {},
+          onExpansionChanged: (_) => setState(() => _taps++),
         ),
-      ),
+        const SizedBox(height: 16),
+        _chip('onExpansionChanged fired: $_taps times', Colors.green),
+      ],
     );
   }
 }
@@ -429,84 +421,75 @@ class IconStyleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('IconStyleData')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _sectionLabel('Default (arrow, grey collapsed / blue expanded)'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select',
-                listItems: _frameworks,
-                selectedValue: null,
-                onSingleItemSelected: (_) {},
-              ),
-              _sectionLabel('titleIconCollapsedColor · titleIconExpandedColor'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select',
-                listItems: _frameworks,
-                selectedValue: null,
-                onSingleItemSelected: (_) {},
-                iconStyle: const IconStyleData(
-                  titleIconCollapsedColor: Colors.red,
-                  titleIconExpandedColor: Colors.green,
-                ),
-              ),
-              _sectionLabel('Custom trailingIcon'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select',
-                listItems: _frameworks,
-                selectedValue: null,
-                onSingleItemSelected: (_) {},
-                iconStyle: const IconStyleData(
-                  trailingIcon: Icon(Icons.keyboard_arrow_down),
-                ),
-              ),
-              _sectionLabel(
-                  'allowDefaultRotation=false — icon does NOT rotate'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select',
-                listItems: _frameworks,
-                selectedValue: null,
-                onSingleItemSelected: (_) {},
-                iconStyle: const IconStyleData(
-                  allowDefaultRotation: false,
-                  trailingIcon: Icon(Icons.more_horiz),
-                ),
-              ),
-              _sectionLabel('selectionCustomIcon'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select',
-                listItems: _frameworks,
-                selectedValue: _frameworks[0],
-                onSingleItemSelected: (_) {},
-                initiallyExpanded: true,
-                iconStyle: const IconStyleData(
-                  selectionCustomIcon: Icon(Icons.check, color: Colors.green),
-                ),
-              ),
-              _sectionLabel(
-                'selectedIconColor · backgroundSelectedIconColor · unselectedIconColor',
-              ),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select',
-                listItems: _frameworks,
-                selectedValue: _frameworks[0],
-                onSingleItemSelected: (_) {},
-                initiallyExpanded: true,
-                iconStyle: const IconStyleData(
-                  selectedIconColor: Colors.white,
-                  backgroundSelectedIconColor: Colors.deepPurple,
-                  unselectedIconColor: Colors.grey,
-                ),
-              ),
-            ],
+    return DemoPage(
+      title: 'IconStyleData',
+      children: [
+        _sectionLabel('Default (arrow, grey collapsed / blue expanded)'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select',
+          listItems: _frameworks,
+          selectedValue: null,
+          onSingleItemSelected: (_) {},
+        ),
+        _sectionLabel('titleIconCollapsedColor · titleIconExpandedColor'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select',
+          listItems: _frameworks,
+          selectedValue: null,
+          onSingleItemSelected: (_) {},
+          iconStyle: const IconStyleData(
+            titleIconCollapsedColor: Colors.red,
+            titleIconExpandedColor: Colors.green,
           ),
         ),
-      ),
+        _sectionLabel('Custom trailingIcon'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select',
+          listItems: _frameworks,
+          selectedValue: null,
+          onSingleItemSelected: (_) {},
+          iconStyle: const IconStyleData(
+            trailingIcon: Icon(Icons.keyboard_arrow_down),
+          ),
+        ),
+        _sectionLabel('allowDefaultRotation=false — icon does NOT rotate'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select',
+          listItems: _frameworks,
+          selectedValue: null,
+          onSingleItemSelected: (_) {},
+          iconStyle: const IconStyleData(
+            allowDefaultRotation: false,
+            trailingIcon: Icon(Icons.more_horiz),
+          ),
+        ),
+        _sectionLabel('selectionCustomIcon'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select',
+          listItems: _frameworks,
+          selectedValue: _frameworks[0],
+          onSingleItemSelected: (_) {},
+          initiallyExpanded: true,
+          iconStyle: const IconStyleData(
+            selectionCustomIcon: Icon(Icons.check, color: Colors.green),
+          ),
+        ),
+        _sectionLabel(
+          'selectedIconColor · backgroundSelectedIconColor · unselectedIconColor',
+        ),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select',
+          listItems: _frameworks,
+          selectedValue: _frameworks[0],
+          onSingleItemSelected: (_) {},
+          initiallyExpanded: true,
+          iconStyle: const IconStyleData(
+            selectedIconColor: Colors.white,
+            backgroundSelectedIconColor: Colors.deepPurple,
+            unselectedIconColor: Colors.grey,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -516,56 +499,48 @@ class TextStyleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('TextStyleData')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _sectionLabel('Default styles'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select a framework',
-                listItems: _frameworks,
-                selectedValue: _frameworks[0],
-                onSingleItemSelected: (_) {},
-                initiallyExpanded: true,
-              ),
-              _sectionLabel('titleStyle'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select a framework',
-                listItems: _frameworks,
-                selectedValue: _frameworks[0],
-                onSingleItemSelected: (_) {},
-                textStyle: const TextStyleData(
-                  titleStyle: TextStyle(
-                    color: Colors.purple,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              _sectionLabel('itemTextStyle + selectedItemTextStyle'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select a framework',
-                listItems: _frameworks,
-                selectedValue: _frameworks[1],
-                onSingleItemSelected: (_) {},
-                initiallyExpanded: true,
-                textStyle: const TextStyleData(
-                  itemTextStyle: TextStyle(color: Colors.grey, fontSize: 13),
-                  selectedItemTextStyle: TextStyle(
-                    color: Colors.deepOrange,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
-                  ),
-                ),
-              ),
-            ],
+    return DemoPage(
+      title: 'TextStyleData',
+      children: [
+        _sectionLabel('Default styles'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select a framework',
+          listItems: _frameworks,
+          selectedValue: _frameworks[0],
+          onSingleItemSelected: (_) {},
+          initiallyExpanded: true,
+        ),
+        _sectionLabel('titleStyle'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select a framework',
+          listItems: _frameworks,
+          selectedValue: _frameworks[0],
+          onSingleItemSelected: (_) {},
+          textStyle: const TextStyleData(
+            titleStyle: TextStyle(
+              color: Colors.purple,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
-      ),
+        _sectionLabel('itemTextStyle + selectedItemTextStyle'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select a framework',
+          listItems: _frameworks,
+          selectedValue: _frameworks[1],
+          onSingleItemSelected: (_) {},
+          initiallyExpanded: true,
+          textStyle: const TextStyleData(
+            itemTextStyle: TextStyle(color: Colors.grey, fontSize: 13),
+            selectedItemTextStyle: TextStyle(
+              color: Colors.deepOrange,
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -575,52 +550,42 @@ class PaddingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('PaddingData')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _sectionLabel('Default padding'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select',
-                listItems: _frameworks,
-                selectedValue: null,
-                onSingleItemSelected: (_) {},
-                initiallyExpanded: true,
-              ),
-              _sectionLabel('contentPadding + titlePadding'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select',
-                listItems: _frameworks,
-                selectedValue: null,
-                onSingleItemSelected: (_) {},
-                initiallyExpanded: true,
-                paddingData: const PaddingData(
-                  contentPadding: EdgeInsets.all(24),
-                  titlePadding:
-                      EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                ),
-              ),
-              _sectionLabel('itemPadding + itemMargin'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select',
-                listItems: _frameworks,
-                selectedValue: null,
-                onSingleItemSelected: (_) {},
-                initiallyExpanded: true,
-                paddingData: const PaddingData(
-                  itemPadding:
-                      EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  itemMargin: EdgeInsets.symmetric(vertical: 4),
-                ),
-              ),
-            ],
+    return DemoPage(
+      title: 'PaddingData',
+      children: [
+        _sectionLabel('Default padding'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select',
+          listItems: _frameworks,
+          selectedValue: null,
+          onSingleItemSelected: (_) {},
+          initiallyExpanded: true,
+        ),
+        _sectionLabel('contentPadding + titlePadding'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select',
+          listItems: _frameworks,
+          selectedValue: null,
+          onSingleItemSelected: (_) {},
+          initiallyExpanded: true,
+          paddingData: const PaddingData(
+            contentPadding: EdgeInsets.all(24),
+            titlePadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           ),
         ),
-      ),
+        _sectionLabel('itemPadding + itemMargin'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select',
+          listItems: _frameworks,
+          selectedValue: null,
+          onSingleItemSelected: (_) {},
+          initiallyExpanded: true,
+          paddingData: const PaddingData(
+            itemPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            itemMargin: EdgeInsets.symmetric(vertical: 4),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -638,79 +603,68 @@ class _BuildersScreenState extends State<BuildersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Custom builders')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return DemoPage(
+      title: 'Custom builders',
+      children: [
+        _sectionLabel('itemBuilder — custom row'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select a framework',
+          listItems: _frameworks,
+          selectedValue: _singleSelected,
+          onSingleItemSelected: (item) =>
+              setState(() => _singleSelected = item),
+          initiallyExpanded: true,
+          iconStyle: const IconStyleData(
+            trailingIcon: Icon(Icons.more_horiz),
+            allowDefaultRotation: false,
+          ),
+          itemBuilder: (ctx, item, isSelected) => Row(
             children: [
-              _sectionLabel('itemBuilder — custom row'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select a framework',
-                listItems: _frameworks,
-                selectedValue: _singleSelected,
-                onSingleItemSelected: (item) =>
-                    setState(() => _singleSelected = item),
-                initiallyExpanded: true,
-                iconStyle: const IconStyleData(
-                  trailingIcon: Icon(Icons.more_horiz),
-                  allowDefaultRotation: false,
-                ),
-                itemBuilder: (ctx, item, isSelected) => Row(
-                  children: [
-                    Icon(
-                      isSelected
-                          ? Icons.check_circle
-                          : Icons.radio_button_unchecked,
-                      color: isSelected ? Colors.deepPurple : Colors.grey,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        item.label,
-                        style: TextStyle(
-                          color:
-                              isSelected ? Colors.deepPurple : Colors.black87,
-                          fontWeight:
-                              isSelected ? FontWeight.w600 : FontWeight.normal,
-                        ),
-                      ),
-                    ),
-                    if (isSelected)
-                      const Icon(Icons.star, color: Colors.amber, size: 16),
-                  ],
+              Icon(
+                isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+                color: isSelected ? Colors.deepPurple : Colors.grey,
+                size: 20,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  item.label,
+                  style: TextStyle(
+                    color: isSelected ? Colors.deepPurple : Colors.black87,
+                    fontWeight:
+                        isSelected ? FontWeight.w600 : FontWeight.normal,
+                  ),
                 ),
               ),
-              _sectionLabel('selectedTitleBuilder — count'),
-              ListSelectionWidget<String>.multi(
-                hintText: 'Select frameworks',
-                listItems: _frameworks,
-                multiSelectValues: _multiSelected,
-                onMultiItemsSelected: (items) =>
-                    setState(() => _multiSelected = List.from(items)),
-                initiallyExpanded: true,
-                selectedTitleBuilder: (items) => items.isEmpty
-                    ? 'Nothing selected'
-                    : '${items.length} of ${_frameworks.length} selected',
-              ),
-              _sectionLabel('selectedTitleBuilder — concatenated labels'),
-              ListSelectionWidget<String>.multi(
-                hintText: 'Pick frameworks',
-                listItems: _frameworks,
-                multiSelectValues: _multiSelected,
-                onMultiItemsSelected: (items) =>
-                    setState(() => _multiSelected = List.from(items)),
-                selectedTitleBuilder: (items) => items.isEmpty
-                    ? 'Pick frameworks'
-                    : items.map((e) => e.label).join(' · '),
-              ),
+              if (isSelected)
+                const Icon(Icons.star, color: Colors.amber, size: 16),
             ],
           ),
         ),
-      ),
+        _sectionLabel('selectedTitleBuilder — count'),
+        ListSelectionWidget<String>.multi(
+          hintText: 'Select frameworks',
+          listItems: _frameworks,
+          multiSelectValues: _multiSelected,
+          onMultiItemsSelected: (items) =>
+              setState(() => _multiSelected = List.from(items)),
+          initiallyExpanded: true,
+          selectedTitleBuilder: (items) => items.isEmpty
+              ? 'Nothing selected'
+              : '${items.length} of ${_frameworks.length} selected',
+        ),
+        _sectionLabel('selectedTitleBuilder — concatenated labels'),
+        ListSelectionWidget<String>.multi(
+          hintText: 'Pick frameworks',
+          listItems: _frameworks,
+          multiSelectValues: _multiSelected,
+          onMultiItemsSelected: (items) =>
+              setState(() => _multiSelected = List.from(items)),
+          selectedTitleBuilder: (items) => items.isEmpty
+              ? 'Pick frameworks'
+              : items.map((e) => e.label).join(' · '),
+        ),
+      ],
     );
   }
 }
@@ -728,88 +682,79 @@ class _EdgeCasesScreenState extends State<EdgeCasesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Edge cases')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _sectionLabel('Empty listItems'),
-              ListSelectionWidget<String>.single(
-                hintText: 'No options available',
-                listItems: const [],
-                selectedValue: null,
-                onSingleItemSelected: (_) {},
-                initiallyExpanded: true,
+    return DemoPage(
+      title: 'Edge cases',
+      children: [
+        _sectionLabel('Empty listItems'),
+        ListSelectionWidget<String>.single(
+          hintText: 'No options available',
+          listItems: const [],
+          selectedValue: null,
+          onSingleItemSelected: (_) {},
+          initiallyExpanded: true,
+        ),
+        _sectionLabel('selectedValue not in listItems — still shown'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select',
+          listItems: _frameworks,
+          selectedValue: const SelectionItem(
+            value: 'unknown',
+            label: 'Unknown framework',
+          ),
+          onSingleItemSelected: (_) {},
+        ),
+        _sectionLabel('maxHeight=120 — scrollable list'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select',
+          listItems: _frameworks,
+          selectedValue: null,
+          onSingleItemSelected: (_) {},
+          initiallyExpanded: true,
+          maxHeight: 120,
+        ),
+        _sectionLabel('Externally controlled value'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Controlled externally',
+          listItems: _frameworks,
+          selectedValue: _external,
+          onSingleItemSelected: (item) => setState(() => _external = item),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            ..._frameworks.map(
+              (f) => ActionChip(
+                label: Text(f.label),
+                onPressed: () => setState(() => _external = f),
               ),
-              _sectionLabel('selectedValue not in listItems — still shown'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select',
-                listItems: _frameworks,
-                selectedValue: const SelectionItem(
-                  value: 'unknown',
-                  label: 'Unknown framework',
-                ),
-                onSingleItemSelected: (_) {},
-              ),
-              _sectionLabel('maxHeight=120 — scrollable list'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select',
-                listItems: _frameworks,
-                selectedValue: null,
-                onSingleItemSelected: (_) {},
-                initiallyExpanded: true,
-                maxHeight: 120,
-              ),
-              _sectionLabel('Externally controlled value'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Controlled externally',
-                listItems: _frameworks,
-                selectedValue: _external,
-                onSingleItemSelected: (item) =>
-                    setState(() => _external = item),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: [
-                  ..._frameworks.map(
-                    (f) => ActionChip(
-                      label: Text(f.label),
-                      onPressed: () => setState(() => _external = f),
-                    ),
-                  ),
-                  ActionChip(
-                    label: const Text('Clear'),
-                    onPressed: () => setState(() => _external = null),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              _chip(
-                'Current: ${_external?.label ?? 'null'}',
-                Colors.deepPurple,
-              ),
-              _sectionLabel('Custom decoration'),
-              ListSelectionWidget<String>.single(
-                hintText: 'Select',
-                listItems: _frameworks,
-                selectedValue: null,
-                onSingleItemSelected: (_) {},
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFEDE7F6), Color(0xFFD1C4E9)],
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF9575CD)),
-                ),
-              ),
-            ],
+            ),
+            ActionChip(
+              label: const Text('Clear'),
+              onPressed: () => setState(() => _external = null),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        _chip(
+          'Current: ${_external?.label ?? 'null'}',
+          Colors.deepPurple,
+        ),
+        _sectionLabel('Custom decoration'),
+        ListSelectionWidget<String>.single(
+          hintText: 'Select',
+          listItems: _frameworks,
+          selectedValue: null,
+          onSingleItemSelected: (_) {},
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFFEDE7F6), Color(0xFFD1C4E9)],
+            ),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFF9575CD)),
           ),
         ),
-      ),
+      ],
     );
   }
 }

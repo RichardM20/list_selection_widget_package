@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
+import '../controller/list_selection_controller.dart';
 import '../model/models.dart';
+import '../model/selection_search.dart';
 import 'list_selection_widget_base.dart';
 
 /// A title that opens a list of items to select from.
@@ -28,6 +30,16 @@ class ListSelectionWidget<T> extends ListSelectionWidgetBase<T> {
     SelectionTitleBuilder<T>? selectedTitleBuilder,
     SelectionItemBuilder<T>? itemBuilder,
     bool allowReselect = false,
+    bool enabled = true,
+    SelectionHeaderBuilder<T>? headerBuilder,
+    SelectionItemStateBuilder<T>? itemStateBuilder,
+    SelectionSearch<T>? search,
+    ListSelectionController<T>? controller,
+    bool? keyboardNavigation,
+    bool lazyRows = false,
+    ListOpenMode? openMode,
+    Decoration? overlayDecoration,
+    VoidCallback? onCleared,
   }) {
     return ListSelectionWidget<T>._(
       key: key,
@@ -48,6 +60,16 @@ class ListSelectionWidget<T> extends ListSelectionWidgetBase<T> {
       selectedTitleBuilder: selectedTitleBuilder,
       itemBuilder: itemBuilder,
       allowReselect: allowReselect,
+      enabled: enabled,
+      headerBuilder: headerBuilder,
+      itemStateBuilder: itemStateBuilder,
+      search: search,
+      controller: controller,
+      keyboardNavigation: keyboardNavigation,
+      lazyRows: lazyRows,
+      openMode: openMode,
+      overlayDecoration: overlayDecoration,
+      onCleared: onCleared,
       isMultiSelection: false,
     );
   }
@@ -71,6 +93,17 @@ class ListSelectionWidget<T> extends ListSelectionWidgetBase<T> {
     ValueChanged<bool>? onExpansionChanged,
     SelectionTitleBuilder<T>? selectedTitleBuilder,
     SelectionItemBuilder<T>? itemBuilder,
+    bool enabled = true,
+    SelectionHeaderBuilder<T>? headerBuilder,
+    SelectionItemStateBuilder<T>? itemStateBuilder,
+    SelectionSearch<T>? search,
+    ListSelectionController<T>? controller,
+    bool? keyboardNavigation,
+    bool lazyRows = false,
+    ListOpenMode? openMode,
+    Decoration? overlayDecoration,
+    int? maxSelections,
+    SelectAllOption? selectAll,
   }) {
     return ListSelectionWidget<T>._(
       key: key,
@@ -90,6 +123,17 @@ class ListSelectionWidget<T> extends ListSelectionWidgetBase<T> {
       onExpansionChanged: onExpansionChanged,
       selectedTitleBuilder: selectedTitleBuilder,
       itemBuilder: itemBuilder,
+      enabled: enabled,
+      headerBuilder: headerBuilder,
+      itemStateBuilder: itemStateBuilder,
+      search: search,
+      controller: controller,
+      keyboardNavigation: keyboardNavigation,
+      lazyRows: lazyRows,
+      openMode: openMode,
+      overlayDecoration: overlayDecoration,
+      maxSelections: maxSelections,
+      selectAll: selectAll,
       isMultiSelection: true,
     );
   }
@@ -145,5 +189,17 @@ class ListSelectionWidget<T> extends ListSelectionWidgetBase<T> {
     super.selectedTitleBuilder,
     super.itemBuilder,
     super.allowReselect,
+    super.enabled,
+    super.headerBuilder,
+    super.itemStateBuilder,
+    super.search,
+    super.controller,
+    super.keyboardNavigation,
+    super.lazyRows,
+    super.openMode,
+    super.overlayDecoration,
+    super.onCleared,
+    super.maxSelections,
+    super.selectAll,
   });
 }

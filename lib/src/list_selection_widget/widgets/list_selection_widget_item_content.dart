@@ -2,92 +2,146 @@ import 'package:flutter/widgets.dart';
 
 import '../../model/models.dart';
 import '../default_style.dart';
-import '../readable_text_style.dart';
-import 'icon.dart';
+import '../list_style.dart';
+import 'item_mark.dart';
 import 'list_selection_widget_items_decoration.dart';
+import 'tappable.dart';
 
-/// A row of the list. It shows whether [item] is selected and reports taps.
+/// A row of the list. It shows the state of [item] and reports taps.
 class ListSelectionWidgetItemContent<T> extends StatelessWidget {
   final SelectionItem<T> item;
   final bool isSelected;
+  final bool isEnabled;
   final VoidCallback onTap;
-
-  /// Whether the widget has its default white box behind it.
-  final bool hasDefaultDecoration;
-  final bool? hideLines;
-  final IconStyleData? iconStyle;
-  final TextStyleData? textStyle;
-  final PaddingData? paddingData;
+  final ListStyle style;
   final SelectionItemBuilder<T>? itemBuilder;
+  final SelectionItemStateBuilder<T>? itemStateBuilder;
 
   const ListSelectionWidgetItemContent({
     super.key,
     required this.item,
     required this.isSelected,
+    required this.isEnabled,
     required this.onTap,
-    required this.hasDefaultDecoration,
-    this.hideLines,
-    this.iconStyle,
-    this.textStyle,
-    this.paddingData,
+    required this.style,
     this.itemBuilder,
+    this.itemStateBuilder,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: MultiSelectedWidgetItemDecoration(
-          hideLines: hideLines,
-          itemMargin: paddingData?.itemMargin,
-          itemPadding: paddingData?.itemPadding,
-          child: itemBuilder?.call(context, item, isSelected) ??
-              Row(
-                children: [
-                  _buildIcon(),
-                  Expanded(
-                      child: Text(
-                    item.label,
-                    style: hasDefaultDecoration
-                        ? readableOnDefaultBox(context, _labelStyle)
-                        : _labelStyle,
-                  )),
-                ],
-              ),
-        ),
+    return Tappable(
+      onTap: isEnabled ? onTap : null,
+      hasKeyboard: style.hasKeyboard,
+      focusColor: style.focusColor,
+      isSelected: isSelected,
+      builder: (context, isFocused) => MultiSelectedWidgetItemDecoration(
+        hideLines: style.hideLines,
+        lineColor: style.lineColor,
+        itemMargin: style.paddingData?.itemMargin,
+        itemPadding: style.paddingData?.itemPadding,
+        child: _buildContent(context, isFocused),
       ),
     );
   }
 
-  Widget _buildIcon() {
-    return Container(
-      margin: const EdgeInsetsDirectional.only(end: 10),
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: isSelected
-            ? iconStyle?.backgroundSelectedIconColor ?? DefaultStyle.white
-            : DefaultStyle.grey100,
-        shape: BoxShape.circle,
-      ),
-      child: IconContent(
-        icon: iconStyle?.selectionCustomIcon,
-        color: isSelected
-            ? iconStyle?.selectedIconColor ?? DefaultStyle.blue
-            : iconStyle?.unselectedIconColor ?? DefaultStyle.grey,
-      ),
+  Widget _buildContent(BuildContext context, bool isFocused) {
+    final stateBuilder = itemStateBuilder;
+    if (stateBuilder != null) {
+      return stateBuilder(
+        context,
+        SelectionItemState(
+          item: item,
+          isSelected: isSelected,
+          isEnabled: isEnabled,
+          isFocused: isFocused,
+        ),
+      );
+    }
+    // The other rows do not know that they are disabled, so they are dimmed.
+    final content = itemBuilder?.call(context, item, isSelected) ??
+        DefaultItemContent(item: item, isSelected: isSelected, style: style);
+    if (isEnabled) return content;
+    return Opacity(opacity: DefaultStyle.disabledOpacity, child: content);
+  }
+}
+
+/// The built-in content of a row.
+class DefaultItemContent extends StatelessWidget {
+  // From this text size, 'trailing' goes below the label, because both do not
+  // fit side by side on a phone.
+  static const double _baseSize = 14;
+  static const double _largeSize = _baseSize * 1.5;
+
+  final SelectionItem<Object?> item;
+  final bool isSelected;
+  final ListStyle style;
+
+  const DefaultItemContent({
+    super.key,
+    required this.item,
+    required this.isSelected,
+    required this.style,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final leading = item.leading;
+    final trailing = item.trailing;
+    final isTextLarge =
+        MediaQuery.textScalerOf(context).scale(_baseSize) >= _largeSize;
+    return Row(
+      children: [
+        ItemMark(isSelected: isSelected, style: style.iconStyle),
+        if (leading != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 10),
+            child: leading,
+          ),
+        Expanded(
+          child: trailing != null && isTextLarge
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [_buildTexts(context), trailing],
+                )
+              : _buildTexts(context),
+        ),
+        if (trailing != null && !isTextLarge)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 10),
+            child: trailing,
+          ),
+      ],
+    );
+  }
+
+  Widget _buildTexts(BuildContext context) {
+    final label = Text(item.label, style: style.readable(context, _labelStyle));
+    final description = item.description;
+    if (description == null) return label;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        label,
+        Text(
+          description,
+          style: style.readable(
+            context,
+            style.textStyle?.descriptionStyle ??
+                const TextStyle(color: DefaultStyle.darkGrey, fontSize: 12),
+          ),
+        ),
+      ],
     );
   }
 
   TextStyle get _labelStyle {
     if (isSelected) {
-      return textStyle?.selectedItemTextStyle ??
+      return style.textStyle?.selectedItemTextStyle ??
           const TextStyle(fontWeight: FontWeight.w500);
     }
-    return textStyle?.itemTextStyle ??
+    return style.textStyle?.itemTextStyle ??
         const TextStyle(
           color: DefaultStyle.black,
           fontWeight: FontWeight.normal,

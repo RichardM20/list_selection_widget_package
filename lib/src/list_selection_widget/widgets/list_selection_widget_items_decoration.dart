@@ -7,6 +7,7 @@ class MultiSelectedWidgetItemDecoration extends StatelessWidget {
   final Widget? child;
   final EdgeInsetsGeometry? itemMargin;
   final EdgeInsetsGeometry? itemPadding;
+  final Color? lineColor;
 
   const MultiSelectedWidgetItemDecoration({
     super.key,
@@ -14,6 +15,7 @@ class MultiSelectedWidgetItemDecoration extends StatelessWidget {
     this.child,
     this.itemMargin,
     this.itemPadding,
+    this.lineColor,
   });
 
   @override
@@ -29,9 +31,9 @@ class MultiSelectedWidgetItemDecoration extends StatelessWidget {
       decoration: BoxDecoration(
         border: hideLines == true
             ? null
-            : const BorderDirectional(
+            : BorderDirectional(
                 top: BorderSide(
-                  color: DefaultStyle.grey300,
+                  color: lineColor ?? DefaultStyle.grey300,
                   width: 0.5,
                 ),
               ),
