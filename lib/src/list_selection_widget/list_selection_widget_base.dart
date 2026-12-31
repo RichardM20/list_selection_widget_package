@@ -180,6 +180,7 @@ class _ListSelectionWidgetBaseState<T>
         children: [
           ListSelectionWidgetTitleContent(
             title: _title,
+            hasDefaultDecoration: widget.decoration == null,
             padding: widget.paddingData?.titlePadding,
             titleStyle: widget.textStyle?.titleStyle,
             iconStyle: widget.iconStyle,
@@ -196,6 +197,7 @@ class _ListSelectionWidgetBaseState<T>
                 for (final item in widget.listItems)
                   ListSelectionWidgetItemContent<T>(
                     item: item,
+                    hasDefaultDecoration: widget.decoration == null,
                     isSelected: _selection.contains(item),
                     hideLines: widget.hideLines,
                     iconStyle: widget.iconStyle,

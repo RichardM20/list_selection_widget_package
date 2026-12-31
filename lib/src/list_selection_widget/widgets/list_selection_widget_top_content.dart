@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../model/models.dart';
 import '../default_style.dart';
+import '../readable_text_style.dart';
 import 'icon.dart';
 
 /// The title row. It shows whether the list is open and reports taps.
@@ -10,6 +11,9 @@ class ListSelectionWidgetTitleContent extends StatelessWidget {
   final bool isExpanded;
   final Duration animationDuration;
   final VoidCallback onTap;
+
+  /// Whether the widget has its default white box behind it.
+  final bool hasDefaultDecoration;
   final EdgeInsets? padding;
   final IconStyleData? iconStyle;
   final TextStyle? titleStyle;
@@ -20,6 +24,7 @@ class ListSelectionWidgetTitleContent extends StatelessWidget {
     required this.isExpanded,
     required this.animationDuration,
     required this.onTap,
+    required this.hasDefaultDecoration,
     this.padding,
     this.iconStyle,
     this.titleStyle,
@@ -27,6 +32,8 @@ class ListSelectionWidgetTitleContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = titleStyle ?? const TextStyle(color: DefaultStyle.black);
+
     return Semantics(
       button: true,
       expanded: isExpanded,
@@ -40,8 +47,9 @@ class ListSelectionWidgetTitleContent extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style:
-                      titleStyle ?? const TextStyle(color: DefaultStyle.black),
+                  style: hasDefaultDecoration
+                      ? readableOnDefaultBox(context, style)
+                      : style,
                 ),
               ),
               const SizedBox(width: 24),

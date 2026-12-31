@@ -18,6 +18,7 @@ No code changes are needed to upgrade. Deprecated names keep working until 2.0.0
 - If you never pass a selection, the chosen items are kept when the parent rebuilds with a new list of equal options. Since 1.1.0 they were cleared.
 - Changing the `multiSelectValues` list in place and rebuilding now updates the widget.
 - In right-to-left text, the title icon points down when the list is open, and the gap between the item icon and its label is on the correct side.
+- In a dark theme, the selected item can be read on the default white box. So can any text style without a color.
 - Keyboard focus no longer reaches controls inside the rows of a closed list.
 
 ### Changed

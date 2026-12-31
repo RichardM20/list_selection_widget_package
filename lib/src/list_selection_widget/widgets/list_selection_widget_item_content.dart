@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../model/models.dart';
 import '../default_style.dart';
+import '../readable_text_style.dart';
 import 'icon.dart';
 import 'list_selection_widget_items_decoration.dart';
 
@@ -10,6 +11,9 @@ class ListSelectionWidgetItemContent<T> extends StatelessWidget {
   final SelectionItem<T> item;
   final bool isSelected;
   final VoidCallback onTap;
+
+  /// Whether the widget has its default white box behind it.
+  final bool hasDefaultDecoration;
   final bool? hideLines;
   final IconStyleData? iconStyle;
   final TextStyleData? textStyle;
@@ -21,6 +25,7 @@ class ListSelectionWidgetItemContent<T> extends StatelessWidget {
     required this.item,
     required this.isSelected,
     required this.onTap,
+    required this.hasDefaultDecoration,
     this.hideLines,
     this.iconStyle,
     this.textStyle,
@@ -44,7 +49,13 @@ class ListSelectionWidgetItemContent<T> extends StatelessWidget {
               Row(
                 children: [
                   _buildIcon(),
-                  Expanded(child: Text(item.label, style: _labelStyle)),
+                  Expanded(
+                      child: Text(
+                    item.label,
+                    style: hasDefaultDecoration
+                        ? readableOnDefaultBox(context, _labelStyle)
+                        : _labelStyle,
+                  )),
                 ],
               ),
         ),
