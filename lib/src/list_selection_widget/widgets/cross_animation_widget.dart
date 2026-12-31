@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 class CrossAnimationWidget extends StatelessWidget {
   final Widget child;

@@ -1,5 +1,7 @@
 export 'dart:async';
 
+// Kept until 2.0.0 so that existing apps keep compiling.
+// ignore: deprecated_member_use
 export 'package:flutter/material.dart';
-export 'package:list_selection_widget/src/list_selection_widget/list_selection_widget.dart';
-export 'package:list_selection_widget/src/model/models.dart';
+
+export '../../list_selection_widget_core.dart';

@@ -55,7 +55,7 @@ void main() {
   });
 
   testWidgets(
-      're-tapping already selected item — current behavior: no callback (bug #10)',
+      're-tapping the selected item does nothing by default',
       (tester) async {
     int count = 0;
     await tester.pumpWidget(wrap(ListSelectionWidget.single(

@@ -1,9 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../model/models.dart';
 import 'list_selection_widget_base.dart';
 
+/// A title that opens a list of items to select from.
+///
+/// Use [ListSelectionWidget.single] to select one item and
+/// [ListSelectionWidget.multi] to select several.
 class ListSelectionWidget<T> extends ListSelectionWidgetBase<T> {
+  /// Creates a list where one item can be selected.
   factory ListSelectionWidget.single({
     Key? key,
     required String hintText,
@@ -22,6 +27,7 @@ class ListSelectionWidget<T> extends ListSelectionWidgetBase<T> {
     ValueChanged<bool>? onExpansionChanged,
     SelectionTitleBuilder<T>? selectedTitleBuilder,
     SelectionItemBuilder<T>? itemBuilder,
+    bool allowReselect = false,
   }) {
     return ListSelectionWidget<T>._(
       key: key,
@@ -41,10 +47,12 @@ class ListSelectionWidget<T> extends ListSelectionWidgetBase<T> {
       onExpansionChanged: onExpansionChanged,
       selectedTitleBuilder: selectedTitleBuilder,
       itemBuilder: itemBuilder,
+      allowReselect: allowReselect,
       isMultiSelection: false,
     );
   }
 
+  /// Creates a list where several items can be selected.
   factory ListSelectionWidget.multi({
     Key? key,
     required String hintText,
@@ -86,96 +94,56 @@ class ListSelectionWidget<T> extends ListSelectionWidgetBase<T> {
     );
   }
 
+  /// Creates a list whose mode depends on [isMultiSelection].
   @Deprecated(
     'Use ListSelectionWidget.single or ListSelectionWidget.multi instead. '
     'The generic constructor allows invalid selection configurations and will '
-    'be removed in a future major version.',
+    'be removed in 2.0.0.',
   )
   const ListSelectionWidget({
-    Key? key,
-    required String hintText,
-    required List<SelectionItem<T>> listItems,
-    required bool isMultiSelection,
-    List<SelectionItem<T>>? multiSelectValues,
-    Function(List<SelectionItem<T>>)? onMultiItemsSelected,
-    SelectionItem<T>? selectedValue,
-    Function(SelectionItem<T>)? onSingleItemSelected,
-    bool? hideLines,
-    Decoration? decoration,
-    IconStyleData? iconStyle,
-    TextStyleData? textStyle,
-    PaddingData? paddingData,
-    double? maxHeight,
-    bool autoCollapsed = false,
-    Duration animationDuration = const Duration(milliseconds: 200),
-    bool initiallyExpanded = false,
-    ValueChanged<bool>? onExpansionChanged,
-    SelectionTitleBuilder<T>? selectedTitleBuilder,
-    SelectionItemBuilder<T>? itemBuilder,
-  }) : super(
-          key: key,
-          hintText: hintText,
-          listItems: listItems,
-          isMultiSelection: isMultiSelection,
-          multiSelectValues: multiSelectValues,
-          onMultiItemsSelected: onMultiItemsSelected,
-          selectedValue: selectedValue,
-          onSingleItemSelected: onSingleItemSelected,
-          hideLines: hideLines,
-          decoration: decoration,
-          iconStyle: iconStyle,
-          textStyle: textStyle,
-          paddingData: paddingData,
-          maxHeight: maxHeight,
-          autoCollapsed: autoCollapsed,
-          animationDuration: animationDuration,
-          initiallyExpanded: initiallyExpanded,
-          onExpansionChanged: onExpansionChanged,
-          selectedTitleBuilder: selectedTitleBuilder,
-          itemBuilder: itemBuilder,
-        );
+    super.key,
+    required super.hintText,
+    required super.listItems,
+    required super.isMultiSelection,
+    super.multiSelectValues,
+    super.onMultiItemsSelected,
+    super.selectedValue,
+    super.onSingleItemSelected,
+    super.hideLines,
+    super.decoration,
+    super.iconStyle,
+    super.textStyle,
+    super.paddingData,
+    super.maxHeight,
+    super.autoCollapsed,
+    super.animationDuration,
+    super.initiallyExpanded,
+    super.onExpansionChanged,
+    super.selectedTitleBuilder,
+    super.itemBuilder,
+  });
 
   const ListSelectionWidget._({
-    Key? key,
-    required String hintText,
-    required List<SelectionItem<T>> listItems,
-    required bool isMultiSelection,
-    List<SelectionItem<T>>? multiSelectValues,
-    Function(List<SelectionItem<T>>)? onMultiItemsSelected,
-    SelectionItem<T>? selectedValue,
-    Function(SelectionItem<T>)? onSingleItemSelected,
-    bool? hideLines,
-    Decoration? decoration,
-    IconStyleData? iconStyle,
-    TextStyleData? textStyle,
-    PaddingData? paddingData,
-    double? maxHeight,
-    bool autoCollapsed = false,
-    Duration animationDuration = const Duration(milliseconds: 200),
-    bool initiallyExpanded = false,
-    ValueChanged<bool>? onExpansionChanged,
-    SelectionTitleBuilder<T>? selectedTitleBuilder,
-    SelectionItemBuilder<T>? itemBuilder,
-  }) : super(
-          key: key,
-          hintText: hintText,
-          listItems: listItems,
-          isMultiSelection: isMultiSelection,
-          multiSelectValues: multiSelectValues,
-          onMultiItemsSelected: onMultiItemsSelected,
-          selectedValue: selectedValue,
-          onSingleItemSelected: onSingleItemSelected,
-          hideLines: hideLines,
-          decoration: decoration,
-          iconStyle: iconStyle,
-          textStyle: textStyle,
-          paddingData: paddingData,
-          maxHeight: maxHeight,
-          autoCollapsed: autoCollapsed,
-          animationDuration: animationDuration,
-          initiallyExpanded: initiallyExpanded,
-          onExpansionChanged: onExpansionChanged,
-          selectedTitleBuilder: selectedTitleBuilder,
-          itemBuilder: itemBuilder,
-        );
+    super.key,
+    required super.hintText,
+    required super.listItems,
+    required super.isMultiSelection,
+    super.multiSelectValues,
+    super.onMultiItemsSelected,
+    super.selectedValue,
+    super.onSingleItemSelected,
+    super.hideLines,
+    super.decoration,
+    super.iconStyle,
+    super.textStyle,
+    super.paddingData,
+    super.maxHeight,
+    super.autoCollapsed,
+    super.animationDuration,
+    super.initiallyExpanded,
+    super.onExpansionChanged,
+    super.selectedTitleBuilder,
+    super.itemBuilder,
+    super.allowReselect,
+  });
 }

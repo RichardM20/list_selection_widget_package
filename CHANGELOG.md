@@ -1,3 +1,40 @@
+## 1.2.0
+
+No code changes are needed to upgrade. Deprecated names keep working until 2.0.0.
+
+### Added
+
+- `list_selection_widget_core.dart`, an entry point that does not re-export Material. Use it if your app already migrated to `package:material_ui`, so that names do not clash.
+- `allowReselect` in `ListSelectionWidget.single`. When true, tapping the item that is already selected calls `onSingleItemSelected` again and applies `autoCollapsed` ([#10](https://github.com/RichardM20/list_selection_widget_package/issues/10)).
+- `IconStyleData.titleIconCollapsedColor` and `IconStyleData.titleIconExpandedColor`.
+- Screen readers now announce the title as an expandable button, and which items are selected.
+
+### Fixed
+
+- The whole title row responds to taps, including the space around the icon ([#11](https://github.com/RichardM20/list_selection_widget_package/issues/11)). Item rows do too.
+- `IconStyleData.tailingIcon` works again. Version 1.1.0 removed it, which broke apps coming from 1.0.x.
+- An item whose value is `null` can be selected when nothing is selected.
+- A `maxHeight` below 10% of the screen height no longer throws.
+
+### Changed
+
+- The selection logic is separate from the widgets, which now depend only on `package:flutter/widgets.dart`. The default look is the same.
+- Rewrote the README and documented the public API.
+
+### Deprecated
+
+| Deprecated | Use instead |
+| --- | --- |
+| `IconStyleData.collapsedIconColor` | `titleIconExpandedColor` (the old name was swapped) |
+| `IconStyleData.expandedIconColor` | `titleIconCollapsedColor` (the old name was swapped) |
+| `IconStyleData.tailingIcon` | `trailingIcon` |
+
+In 2.0.0, `list_selection_widget.dart` will also stop re-exporting `package:flutter/material.dart` and `dart:async`. If a file gets Material through this package, import it there directly.
+
+## 1.1.1
+
+- Reorganized the tests and added example screens for every parameter. No changes to the widget.
+
 ## 1.1.0
 
 # Features

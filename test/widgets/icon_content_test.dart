@@ -26,7 +26,7 @@ void main() {
     final icon = tester.widget<Icon>(
       find.byIcon(Icons.arrow_forward_ios_rounded).first,
     );
-    expect(icon.color, Colors.grey);
+    expect(icon.color, const Color(0xFF9E9E9E));
   });
 
   testWidgets('expanded icon color is blue by default', (tester) async {
@@ -41,11 +41,11 @@ void main() {
     final icon = tester.widget<Icon>(
       find.byIcon(Icons.arrow_forward_ios_rounded).first,
     );
-    expect(icon.color, Colors.blue);
+    expect(icon.color, const Color(0xFF2196F3));
   });
 
   testWidgets(
-      'collapsedIconColor — activates when EXPANDED (bug: params swapped)',
+      'deprecated collapsedIconColor keeps coloring the expanded icon',
       (tester) async {
     await tester.pumpWidget(wrap(ListSelectionWidget.single(
       hintText: 'Pick one',
@@ -63,7 +63,7 @@ void main() {
   });
 
   testWidgets(
-      'expandedIconColor — activates when COLLAPSED (bug: params swapped)',
+      'deprecated expandedIconColor keeps coloring the collapsed icon',
       (tester) async {
     await tester.pumpWidget(wrap(ListSelectionWidget.single(
       hintText: 'Pick one',

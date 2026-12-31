@@ -1,78 +1,79 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../model/models.dart';
+import '../default_style.dart';
 import 'icon.dart';
 
+/// The title row. It shows whether the list is open and reports taps.
 class ListSelectionWidgetTitleContent extends StatelessWidget {
-  final String selected;
-  final EdgeInsets? titleContentPadding;
-  final IconStyleData? iconStyleData;
-  final TextStyle? titleStyle;
+  final String title;
   final bool isExpanded;
   final Duration animationDuration;
   final VoidCallback onTap;
+  final EdgeInsets? padding;
+  final IconStyleData? iconStyle;
+  final TextStyle? titleStyle;
 
   const ListSelectionWidgetTitleContent({
     super.key,
-    required this.selected,
+    required this.title,
     required this.isExpanded,
     required this.animationDuration,
     required this.onTap,
-    this.titleContentPadding,
-    this.iconStyleData,
+    this.padding,
+    this.iconStyle,
     this.titleStyle,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: titleContentPadding ?? defaultPadding,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            _titleContent,
-            const SizedBox(width: 24),
-            _iconTitleContent,
-          ],
+    return Semantics(
+      button: true,
+      expanded: isExpanded,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: padding ?? const EdgeInsets.all(4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style:
+                      titleStyle ?? const TextStyle(color: DefaultStyle.black),
+                ),
+              ),
+              const SizedBox(width: 24),
+              _buildIcon(),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  EdgeInsets get defaultPadding => const EdgeInsets.symmetric(
-        horizontal: 4,
-        vertical: 4,
-      );
+  Widget _buildIcon() {
+    final icon = IconContent(icon: iconStyle?.trailingIcon, color: _iconColor);
+    final style = iconStyle;
+    if (style != null && style.allowDefaultRotation != true) return icon;
 
-  Widget get _titleContent {
-    return Expanded(
-      child: Text(
-        selected,
-        style: titleStyle ?? const TextStyle(color: Colors.black),
-      ),
+    return AnimatedRotation(
+      turns: isExpanded ? 0.25 : 0,
+      duration: animationDuration,
+      child: icon,
     );
   }
 
-  Widget get _icon {
-    return IconContent(
-      changed: isExpanded,
-      defaultColor: iconStyleData?.collapsedIconColor,
-      icon: iconStyleData?.trailingIcon,
-      undefaultColor: iconStyleData?.expandedIconColor,
-    );
-  }
-
-  Widget get _iconTitleContent {
-    if (iconStyleData == null || iconStyleData!.allowDefaultRotation == true) {
-      return AnimatedRotation(
-        turns: isExpanded ? 0.25 : 0,
-        duration: animationDuration,
-        child: _icon,
-      );
+  /// The deprecated color names are swapped, see [IconStyleData].
+  Color get _iconColor {
+    if (isExpanded) {
+      return iconStyle?.titleIconExpandedColor ??
+          iconStyle?.collapsedIconColor ??
+          DefaultStyle.blue;
     }
-    return _icon;
+    return iconStyle?.titleIconCollapsedColor ??
+        iconStyle?.expandedIconColor ??
+        DefaultStyle.grey;
   }
 }

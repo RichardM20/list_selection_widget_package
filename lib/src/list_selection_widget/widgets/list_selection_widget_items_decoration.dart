@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+
+import '../default_style.dart';
 
 class MultiSelectedWidgetItemDecoration extends StatelessWidget {
   final bool? hideLines;
@@ -27,9 +29,9 @@ class MultiSelectedWidgetItemDecoration extends StatelessWidget {
       decoration: BoxDecoration(
         border: hideLines == true
             ? null
-            : BorderDirectional(
+            : const BorderDirectional(
                 top: BorderSide(
-                  color: Colors.grey.shade300,
+                  color: DefaultStyle.grey300,
                   width: 0.5,
                 ),
               ),
