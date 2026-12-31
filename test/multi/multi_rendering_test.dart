@@ -1,3 +1,5 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:list_selection_widget/list_selection_widget.dart';
 
@@ -14,7 +16,8 @@ void main() {
     expect(find.text('Pick many'), findsOneWidget);
   });
 
-  testWidgets('shows comma-separated labels for pre-selected items', (tester) async {
+  testWidgets('shows comma-separated labels for pre-selected items',
+      (tester) async {
     await tester.pumpWidget(wrap(ListSelectionWidget.multi(
       hintText: 'Pick many',
       listItems: fruits,
@@ -36,7 +39,8 @@ void main() {
     expect(find.text('Banana'), findsWidgets);
   });
 
-  testWidgets('pre-selected items show isSelected=true via itemBuilder', (tester) async {
+  testWidgets('pre-selected items show isSelected=true via itemBuilder',
+      (tester) async {
     await tester.pumpWidget(wrap(ListSelectionWidget.multi(
       hintText: 'Pick many',
       listItems: fruits,

@@ -1,3 +1,5 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:list_selection_widget/list_selection_widget.dart';
 
@@ -44,8 +46,7 @@ void main() {
     expect(icon.color, const Color(0xFF2196F3));
   });
 
-  testWidgets(
-      'deprecated collapsedIconColor keeps coloring the expanded icon',
+  testWidgets('deprecated collapsedIconColor keeps coloring the expanded icon',
       (tester) async {
     await tester.pumpWidget(wrap(ListSelectionWidget.single(
       hintText: 'Pick one',
@@ -62,8 +63,7 @@ void main() {
     expect(icon.color, Colors.red);
   });
 
-  testWidgets(
-      'deprecated expandedIconColor keeps coloring the collapsed icon',
+  testWidgets('deprecated expandedIconColor keeps coloring the collapsed icon',
       (tester) async {
     await tester.pumpWidget(wrap(ListSelectionWidget.single(
       hintText: 'Pick one',

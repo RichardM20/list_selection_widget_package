@@ -4,7 +4,8 @@ import 'package:list_selection_widget/list_selection_widget.dart';
 import '../helpers.dart';
 
 void main() {
-  testWidgets('autoCollapsed=true collapses after each selection', (tester) async {
+  testWidgets('autoCollapsed=true collapses after each selection',
+      (tester) async {
     await tester.pumpWidget(wrap(ListSelectionWidget.multi(
       hintText: 'Pick many',
       listItems: fruits,
@@ -19,7 +20,8 @@ void main() {
     expect(find.text('Banana').hitTestable(), findsNothing);
   });
 
-  testWidgets('autoCollapsed=true fires onExpansionChanged(false)', (tester) async {
+  testWidgets('autoCollapsed=true fires onExpansionChanged(false)',
+      (tester) async {
     bool? result;
     await tester.pumpWidget(wrap(ListSelectionWidget.multi(
       hintText: 'Pick many',
@@ -36,7 +38,8 @@ void main() {
     expect(result, isFalse);
   });
 
-  testWidgets('autoCollapsed=false keeps list open after selection', (tester) async {
+  testWidgets('autoCollapsed=false keeps list open after selection',
+      (tester) async {
     await tester.pumpWidget(wrap(ListSelectionWidget.multi(
       hintText: 'Pick many',
       listItems: fruits,

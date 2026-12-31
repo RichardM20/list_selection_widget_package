@@ -1,6 +1,7 @@
 // Uses the API of 1.0.1 and 1.1.x on purpose. If this file stops compiling, an
 // existing app would stop compiling too.
 // ignore_for_file: deprecated_member_use_from_same_package
+// ignore_for_file: deprecated_export_use
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:list_selection_widget/list_selection_widget.dart';
