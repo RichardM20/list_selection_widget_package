@@ -54,7 +54,7 @@ No code changes are needed to upgrade. Deprecated names keep working until 2.0.0
 | `IconStyleData.expandedIconColor` | `titleIconCollapsedColor` (the old name was swapped) |
 | `IconStyleData.tailingIcon` | `trailingIcon` |
 
-In 2.0.0, `list_selection_widget.dart` will also stop re-exporting `package:flutter/material.dart` and `dart:async`. If a file gets Material through this package, import it there directly.
+The re-export of `package:flutter/material.dart` and `dart:async` in `list_selection_widget.dart` is also deprecated. A file that gets Material only through this package shows a warning in the editor. Add `import 'package:flutter/material.dart';` to it.
 
 ## 1.1.1
 

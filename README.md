@@ -40,8 +40,9 @@ Choose the import that matches your app. Both have the same API.
 | `package:flutter/material.dart` | `package:list_selection_widget/list_selection_widget.dart` |
 | `package:material_ui` | `package:list_selection_widget/list_selection_widget_core.dart` |
 
-The first one also re-exports `package:flutter/material.dart`, which would clash
-with the names in `material_ui`.
+The first one still re-exports `package:flutter/material.dart`, which would clash
+with the names in `material_ui`. That re-export is deprecated, so import Material
+in each file that uses it.
 
 ## In a form
 
@@ -295,9 +296,13 @@ removed in 2.0.0:
 The two old color names were swapped: `collapsedIconColor` colors the icon while
 the list is open. Follow the table and your colors stay the same.
 
-In 2.0.0, `list_selection_widget.dart` will also stop re-exporting
-`package:flutter/material.dart` and `dart:async`. If a file gets Material through
-this package, import it there directly.
+The re-export of `package:flutter/material.dart` and `dart:async` in
+`list_selection_widget.dart` is deprecated too. If the editor says that "the
+ability to import 'Widget' indirectly is deprecated", add the import to that file:
+
+```dart
+import 'package:flutter/material.dart';
+```
 
 ## Contributing
 

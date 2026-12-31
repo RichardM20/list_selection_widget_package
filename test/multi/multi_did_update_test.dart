@@ -4,7 +4,8 @@ import 'package:list_selection_widget/list_selection_widget.dart';
 import '../helpers.dart';
 
 void main() {
-  testWidgets('changing multiSelectValues externally updates header', (tester) async {
+  testWidgets('changing multiSelectValues externally updates header',
+      (tester) async {
     var selected = <SelectionItem<int>>[];
 
     Future<void> pump() => tester.pumpWidget(wrap(ListSelectionWidget.multi(
@@ -24,7 +25,8 @@ void main() {
     expect(find.text('Apple, Cherry'), findsOneWidget);
   });
 
-  testWidgets('clearing multiSelectValues externally reverts to hintText', (tester) async {
+  testWidgets('clearing multiSelectValues externally reverts to hintText',
+      (tester) async {
     var selected = [fruits[0]];
 
     Future<void> pump() => tester.pumpWidget(wrap(ListSelectionWidget.multi(

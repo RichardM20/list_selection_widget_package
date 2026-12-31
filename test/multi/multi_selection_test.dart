@@ -53,7 +53,8 @@ void main() {
     expect(result.map((e) => e.value), contains(2));
   });
 
-  testWidgets('deselecting all items reverts header to hintText', (tester) async {
+  testWidgets('deselecting all items reverts header to hintText',
+      (tester) async {
     List<SelectionItem> result = [fruits[0]];
     Future<void> pump() => tester.pumpWidget(wrap(ListSelectionWidget.multi(
           hintText: 'Pick many',
