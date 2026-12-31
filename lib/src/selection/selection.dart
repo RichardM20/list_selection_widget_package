@@ -62,7 +62,8 @@ class SingleSelection<T> extends Selection<T> {
 
 /// A selection of any number of items.
 class MultiSelection<T> extends Selection<T> {
-  /// Starts with the [options] that match a value in [selected].
+  /// Starts with the [options] that match a value in [selected]. When several
+  /// options have the same value, the first one is used.
   MultiSelection({
     required List<SelectionItem<T>> options,
     List<SelectionItem<T>> selected = const [],
@@ -81,10 +82,12 @@ class MultiSelection<T> extends Selection<T> {
     // The set keeps long selections fast. The second check is for values that
     // define == without hashCode.
     final values = {for (final item in selected) item.value};
+    final added = <T>{};
     return [
       for (final option in options)
-        if (values.contains(option.value) ||
-            selected.any((item) => item.value == option.value))
+        if ((values.contains(option.value) ||
+                selected.any((item) => item.value == option.value)) &&
+            added.add(option.value))
           option,
     ];
   }

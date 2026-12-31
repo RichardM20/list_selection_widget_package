@@ -1,4 +1,8 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:list_selection_widget/list_selection_widget.dart';
+
+import 'demo_page.dart';
 
 /// A real case: an order form that validates two lists with its other fields.
 class CheckoutFormScreen extends StatefulWidget {
@@ -48,47 +52,45 @@ class _CheckoutFormScreenState extends State<CheckoutFormScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Checkout')),
-      body: ListSelectionTheme(
-        data: ListSelectionThemeData.fromColors(
-          surface: colors.surface,
-          onSurface: colors.onSurface,
-          primary: colors.primary,
-          outline: colors.outlineVariant,
-          error: colors.error,
-          mark: SelectionMark.radio,
-        ),
-        child: Form(
-          key: _form,
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              ListSelectionFormField<String>(
-                hintText: 'Shipping method',
-                listItems: _shipping,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: (item) =>
-                    item == null ? 'Choose a shipping method' : null,
-              ),
-              const SizedBox(height: 16),
-              MultiListSelectionFormField<String>(
-                hintText: 'Extras (up to 2)',
-                listItems: _extras,
-                maxSelections: 2,
-                search: const SelectionSearch(hintText: 'Search extras'),
-                iconStyle: const IconStyleData(mark: SelectionMark.checkbox),
-                headerBuilder: _buildChips,
-              ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _submit,
-                child: const Text('Place order'),
-              ),
-              const SizedBox(height: 16),
-              Text(_result, textAlign: TextAlign.center),
-            ],
-          ),
+    return ListSelectionTheme(
+      data: ListSelectionThemeData.fromColors(
+        surface: colors.surface,
+        onSurface: colors.onSurface,
+        primary: colors.primary,
+        outline: colors.outlineVariant,
+        error: colors.error,
+        mark: SelectionMark.radio,
+      ),
+      child: Form(
+        key: _form,
+        child: DemoPage(
+          title: 'Checkout',
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListSelectionFormField<String>(
+              hintText: 'Shipping method',
+              listItems: _shipping,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (item) =>
+                  item == null ? 'Choose a shipping method' : null,
+            ),
+            const SizedBox(height: 16),
+            MultiListSelectionFormField<String>(
+              hintText: 'Extras (up to 2)',
+              listItems: _extras,
+              maxSelections: 2,
+              search: const SelectionSearch(hintText: 'Search extras'),
+              iconStyle: const IconStyleData(mark: SelectionMark.checkbox),
+              headerBuilder: _buildChips,
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: _submit,
+              child: const Text('Place order'),
+            ),
+            const SizedBox(height: 16),
+            Text(_result, textAlign: TextAlign.center),
+          ],
         ),
       ),
     );

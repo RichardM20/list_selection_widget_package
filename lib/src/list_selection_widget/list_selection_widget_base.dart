@@ -17,6 +17,7 @@ import 'widgets/list_selection_widget_options.dart';
 import 'widgets/list_selection_widget_top_content.dart';
 import 'widgets/panel_rows.dart';
 import 'widgets/search_field.dart';
+import 'widgets/short_space_scroll.dart';
 
 /// The base of [ListSelectionWidget]. Use that class instead of this one.
 class ListSelectionWidgetBase<T> extends StatefulWidget {
@@ -360,7 +361,7 @@ class _ListSelectionWidgetBaseState<T> extends State<ListSelectionWidgetBase<T>>
         selectAll != null && selection is MultiSelection<T> && items.isNotEmpty;
     if (search == null && !hasSelectAll) return rows;
 
-    return Column(
+    final panel = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -383,6 +384,7 @@ class _ListSelectionWidgetBaseState<T> extends State<ListSelectionWidgetBase<T>>
         if (isFloating) Flexible(child: rows) else rows,
       ],
     );
+    return isFloating ? ShortSpaceScroll(child: panel) : panel;
   }
 
   Widget _buildRow(SelectionItem<T> item, ListStyle style) {
@@ -437,6 +439,7 @@ class _ListSelectionWidgetBaseState<T> extends State<ListSelectionWidgetBase<T>>
 
   void _onSelectAllTap(MultiSelection<T> selection) {
     final items = _visibleItems;
+    final countBefore = selection.items.length;
     setState(() {
       if (selection.canSelectMore(items)) {
         selection.selectAll(items);
@@ -444,7 +447,8 @@ class _ListSelectionWidgetBaseState<T> extends State<ListSelectionWidgetBase<T>>
         selection.deselectAll(items);
       }
     });
-    _notifySelection();
+    // Disabled items do not change, so there may be nothing to report.
+    if (selection.items.length != countBefore) _notifySelection();
   }
 
   /// Reports the selection. In single selection, no [item] means that it was

@@ -68,6 +68,11 @@ class ListSelectionWidgetItemContent<T> extends StatelessWidget {
 
 /// The built-in content of a row.
 class DefaultItemContent extends StatelessWidget {
+  // From this text size, 'trailing' goes below the label, because both do not
+  // fit side by side on a phone.
+  static const double _baseSize = 14;
+  static const double _largeSize = _baseSize * 1.5;
+
   final SelectionItem<Object?> item;
   final bool isSelected;
   final ListStyle style;
@@ -83,6 +88,8 @@ class DefaultItemContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final leading = item.leading;
     final trailing = item.trailing;
+    final isTextLarge =
+        MediaQuery.textScalerOf(context).scale(_baseSize) >= _largeSize;
     return Row(
       children: [
         ItemMark(isSelected: isSelected, style: style.iconStyle),
@@ -91,8 +98,15 @@ class DefaultItemContent extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(end: 10),
             child: leading,
           ),
-        Expanded(child: _buildTexts(context)),
-        if (trailing != null)
+        Expanded(
+          child: trailing != null && isTextLarge
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [_buildTexts(context), trailing],
+                )
+              : _buildTexts(context),
+        ),
+        if (trailing != null && !isTextLarge)
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 10),
             child: trailing,

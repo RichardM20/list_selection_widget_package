@@ -195,7 +195,7 @@ void main() {
     tester.view.viewInsets = const FakeViewPadding(bottom: 350);
     await tester.pumpAndSettle();
     expect(expansion, [true]);
-    expect(tester.getRect(rows()).bottom, lessThanOrEqualTo(450));
+    expect(tester.getRect(rows().first).bottom, lessThanOrEqualTo(450));
     expect(tester.getRect(find.byType(EditableText).first).top,
         greaterThanOrEqualTo(0));
     expect(tester.getRect(find.text('Pick')).bottom, lessThanOrEqualTo(450));
@@ -316,6 +316,19 @@ void main() {
       );
       expect(placement.isBelow, isTrue);
       expect(placement.maxHeight, 208);
+    });
+
+    test('covers the field when there is no room around it', () {
+      const free = Rect.fromLTWH(0, 20, 500, 130);
+      const field = Rect.fromLTWH(0, 30, 500, 110);
+      final placement = OverlayPlacement.around(field, free: free);
+      expect(placement.maxHeight, 114);
+      // The panel ends at the field's top, moved by the shift and the gap.
+      final bottom = field.top + placement.shift - OverlayPlacement.gap;
+      expect(bottom, free.bottom - OverlayPlacement.margin);
+      expect(placement, OverlayPlacement.around(field, free: free));
+      expect(placement.hashCode,
+          OverlayPlacement.around(field, free: free).hashCode);
     });
 
     test('moves up when the field is covered', () {

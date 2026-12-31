@@ -98,6 +98,48 @@ void main() {
         Colors.teal);
   });
 
+  testWidgets('the padding comes from the theme, which can change',
+      (tester) async {
+    Widget build(double padding) => app(ListSelectionTheme(
+          data: ListSelectionThemeData(
+            paddingData: PaddingData(
+              contentPadding: EdgeInsets.all(padding),
+              itemMargin: const EdgeInsets.only(left: 100),
+            ),
+          ),
+          child: ListSelectionWidget<int>.single(
+            hintText: 'Pick',
+            listItems: options,
+            selectedValue: null,
+            onSingleItemSelected: (_) {},
+            initiallyExpanded: true,
+            paddingData: const PaddingData(titlePadding: EdgeInsets.zero),
+          ),
+        ));
+    await tester.pumpWidget(build(30));
+    expect(tester.getTopLeft(find.text('Pick')), const Offset(30, 30));
+    expect(tester.getTopLeft(find.text('Apple')).dx, greaterThan(130));
+    await tester.pumpWidget(build(5));
+    expect(tester.getTopLeft(find.text('Pick')), const Offset(5, 5));
+  });
+
+  testWidgets('the trailing widget goes below the label with large text',
+      (tester) async {
+    Future<Offset> gap(double scale) async {
+      await tester.pumpWidget(app(MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        child: multi(items: const [
+          SelectionItem(value: 1, label: 'Express', trailing: Text('9.99')),
+        ]),
+      )));
+      return tester.getTopLeft(find.text('9.99')) -
+          tester.getTopLeft(find.text('Express').last);
+    }
+
+    expect((await gap(1)).dy, 0);
+    expect((await gap(2)).dx, 0);
+  });
+
   test('a deprecated color wins over the theme', () {
     // ignore: deprecated_member_use_from_same_package
     const own = IconStyleData(collapsedIconColor: Colors.red);

@@ -29,7 +29,8 @@ class SelectionItem<T> {
   /// A widget before [label], such as an icon or an avatar.
   final Widget? leading;
 
-  /// A widget at the end of the row, such as a price.
+  /// A widget at the end of the row, such as a price. With a large text size it
+  /// goes below [label], so that both fit on a phone.
   final Widget? trailing;
 
   /// Creates an item.

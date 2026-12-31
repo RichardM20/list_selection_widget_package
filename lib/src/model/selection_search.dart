@@ -40,14 +40,28 @@ class SelectionSearch<T> {
   });
 
   /// Returns the [items] that match [query].
+  ///
+  /// If [filter] throws, for example because the text is not a valid regular
+  /// expression yet, the error is reported and no item matches. The user can
+  /// then correct the text.
   List<SelectionItem<T>> apply(List<SelectionItem<T>> items, String query) {
     final text = query.trim();
     if (text.isEmpty) return items;
     final matches = filter ?? _containsText;
-    return [
-      for (final item in items)
-        if (matches(item, text)) item,
-    ];
+    try {
+      return [
+        for (final item in items)
+          if (matches(item, text)) item,
+      ];
+    } catch (exception, stack) {
+      FlutterError.reportError(FlutterErrorDetails(
+        exception: exception,
+        stack: stack,
+        library: 'list_selection_widget',
+        context: ErrorDescription('while filtering the items of a search'),
+      ));
+      return [];
+    }
   }
 
   static bool _containsText(SelectionItem<Object?> item, String query) {

@@ -24,6 +24,7 @@ of the example app.
 - [Open, close and clear from code](#open-close-and-clear-from-code)
 - [Keyboard](#keyboard)
 - [Long lists](#long-lists)
+- [Small and large screens](#small-and-large-screens)
 - [Parameters](#parameters)
 - [Migrating to 1.2.0](#migrating-to-120)
 
@@ -113,7 +114,9 @@ openMode: ListOpenMode.overlay,
 
 - It opens above when there is no room below, and its height adapts to the space
   that the keyboard leaves.
-- It follows the field when the page scrolls.
+- It follows the field when the page scrolls, rotates or changes its width.
+- Where there is no room on either side, such as a phone in landscape with the
+  keyboard open, it covers the field.
 - A tap outside, Escape or the back button closes it.
 - Its rows are at most 320 pixels high unless you set `maxHeight`.
 
@@ -265,6 +268,20 @@ By default every row is built, which suits up to a few hundred options. With
 pixels high unless you set `maxHeight`, and it cannot be inside a parent that asks
 for its intrinsic size, such as `AlertDialog`, unless it opens
 [over the page](#over-the-page).
+
+## Small and large screens
+
+Long labels wrap, and with a large text size `trailing` goes below the label. The
+list is as wide as the space it gets, so give it a limit on a tablet or a desktop:
+
+```dart
+Center(
+  child: ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 560),
+    child: list,
+  ),
+)
+```
 
 ## Parameters
 

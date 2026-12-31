@@ -114,6 +114,12 @@ class _FloatingPanelState extends State<FloatingPanel>
     _scrollPositions = const [];
   }
 
+  /// The space for the field changed, for example because a side bar opened.
+  bool _onFieldSizeChanged(SizeChangedLayoutNotification notification) {
+    if (widget.isOpen) _afterLayout(_updatePlacement);
+    return false;
+  }
+
   void _onScroll() => _afterLayout(() {
         if (_isFieldScrolledAway) {
           widget.onDismiss();
@@ -179,7 +185,12 @@ class _FloatingPanelState extends State<FloatingPanel>
       child: OverlayPortal(
         controller: _portal,
         overlayChildBuilder: (_) => _buildPanel(),
-        child: CompositedTransformTarget(link: _link, child: widget.child),
+        child: NotificationListener<SizeChangedLayoutNotification>(
+          onNotification: _onFieldSizeChanged,
+          child: SizeChangedLayoutNotifier(
+            child: CompositedTransformTarget(link: _link, child: widget.child),
+          ),
+        ),
       ),
     );
   }

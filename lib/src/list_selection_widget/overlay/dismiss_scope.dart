@@ -41,12 +41,16 @@ class _DismissScopeState extends State<DismissScope> {
   bool _onKey(KeyEvent event) {
     if (!widget.isActive ||
         event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.escape) {
+        event.logicalKey != LogicalKeyboardKey.escape ||
+        !_isRouteOnTop) {
       return false;
     }
     widget.onDismiss();
     return true;
   }
+
+  /// Whether the key is for this page, and not for a dialog above it.
+  bool get _isRouteOnTop => ModalRoute.of(context)?.isCurrent ?? true;
 
   void _onPointerDownOutside(PointerDownEvent down) {
     final router = GestureBinding.instance.pointerRouter;

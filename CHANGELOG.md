@@ -18,6 +18,10 @@ Everything in this version is optional. Existing code and the default look do no
 - `keyboardNavigation`. It is on by default only in the new form fields, because it adds a stop to the Tab order.
 - `lazyRows`, to build only the visible rows of a long list.
 
+### Fixed
+
+- When several items have the same value, `ListSelectionWidget.multi` adds one of them to the title and to `onMultiItemsSelected`, not all of them.
+
 ## 1.2.0
 
 No code changes are needed to upgrade. Deprecated names keep working until 2.0.0.
